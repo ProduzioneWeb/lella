@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {moduleLoader} from './server-module-loader.mjs';
+const load=moduleLoader(),{workspaceOwner,requestWorkspace}=load('lib/runtime/workspace.ts'),{workspaceUrl,parseWorkspacePath}=load('lib/workspaces.ts');
+test('workspace scope retains personal records and deterministically isolates business records',()=>{
+ const root=mkdtempSync(join(tmpdir(),'lella-workspace-test-')),prior=process.env.LELLA_SECURE_DIRECTORY;process.env.LELLA_SECURE_DIRECTORY=root;
+ try{const {putSecure,getSecure}=load('lib/agent/secure-store.ts');const owner='a'.repeat(64),personal=workspaceOwner(owner,'personal'),business=workspaceOwner(owner,'business');assert.equal(personal,owner);assert.notEqual(business,personal);assert.equal(business,workspaceOwner(owner,'business'));assert.notEqual(business,workspaceOwner('b'.repeat(64),'business'));for(const key of ['profile','workspace-projects','google-gmail','vault','thread-main']){putSecure(personal,key,{sentinel:'personal'});assert.equal(getSecure(business,key),null);putSecure(business,key,{sentinel:'business'});assert.deepEqual(getSecure(personal,key),{sentinel:'personal'});assert.deepEqual(getSecure(business,key),{sentinel:'business'});}}
+ finally{if(prior===undefined)delete process.env.LELLA_SECURE_DIRECTORY;else process.env.LELLA_SECURE_DIRECTORY=prior;rmSync(root,{recursive:true,force:true});}
+});
+test('workspace parsing keeps legacy chat and project links valid',()=>{assert.equal(parseWorkspacePath('/app/work').workspace,'business');assert.equal(parseWorkspacePath('/app').page,'chat');assert.deepEqual(parseWorkspacePath('/app/business/projects/project-1/chat/thread-2'),{workspace:'business',page:'projects',projectId:'project-1',chatId:'thread-2'});assert.equal(parseWorkspacePath('/app/projects/project-1').projectId,'project-1');});
+test('request scope rejects arbitrary owners and preserves default personal behavior',()=>{const request=value=>({nextUrl:new URL('http://localhost:3000/api/profile'+value),headers:new Headers()});assert.equal(requestWorkspace(request('')),'personal');assert.equal(requestWorkspace(request('?workspace=business')),'business');assert.throws(()=>requestWorkspace(request('?workspace=someone-else')));});
+test('workspace URLs scope relative and same-origin APIs but never external resources',()=>{assert.equal(workspaceUrl('/api/threads?id=main','business'),'/api/threads?id=main&workspace=business');assert.equal(workspaceUrl('https://external.example/api/profile','business','http://127.0.0.1:3000'),'https://external.example/api/profile');assert.equal(workspaceUrl('http://127.0.0.1:3000/api/attachments?id=x','business','http://127.0.0.1:3000'),'http://127.0.0.1:3000/api/attachments?id=x&workspace=business');assert.equal(workspaceUrl('/images/portal/mark-dimensional-v2.svg','personal'),'/images/portal/mark-dimensional-v2.svg');});

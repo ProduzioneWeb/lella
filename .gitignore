@@ -1,0 +1,64 @@
+node_modules/
+.next/
+.next-*/
+.env*
+!.env.example
+*.tsbuildinfo
+.playwright-cli/
+output/
+.DS_Store
+
+.local/
+
+# Local runtime artifacts and credentials
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db
+__pycache__/
+*.pyc
+
+.next-secure-preview/
+
+.next-marketing-check/
+
+.next-capabilities/
+
+.next-dropdown-fix/
+
+.next-resume-fix/
+
+# Isolated OpenAI browser verification builds
+.next-openai-browser*/
+
+# Local Rust build artifacts (OpenHuman bridge)
+services/openhuman/target/
+
+# Local verification builds
+.next-audit/
+.next-booking/
+.next-commerce/
+
+.next-release-check/
+
+.next-feature-check/
+
+.next-workspace-check/
+
+.next-desktop-check/
+
+.next-workflows-check/
+
+.next-vault-learning/
+.next-smoke-verification/
+
+# Isolated redesign preview and production verification
+.next-calm/
+.next-calm-build/
+
+# Isolated PDF verification build
+.next-pdf-verify/
+
+# Isolated browser refinement verification
+.next-refinement-verify/

@@ -1,0 +1,1035 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Globe2,
+  ShieldCheck,
+  BrainCircuit,
+  Sun,
+  Moon,
+  Menu,
+  X,
+  LockKeyhole,
+  CalendarDays,
+  BriefcaseBusiness,
+  MessageCircle,
+  Plus,
+  Search,
+  Sparkles,
+  Play,
+  Pause,
+  RotateCcw,
+} from "lucide-react";
+import { Mascot } from "./mascot";
+import Image from "next/image";
+
+type Audience = "personal" | "business";
+const scenarios = [
+  {
+    label: "Un weekend fuori",
+    audience: "Personal",
+    prompt: "Mi organizzi un weekend a Roma? Due notti, colazione inclusa.",
+    reply: "Volentieri. Partiamo da un posto in cui stare bene.",
+    search: "Roma · hotel · colazione inclusa",
+    result: "Tre opzioni, una scelta tua.",
+    detail: "Posizione, servizi e condizioni a confronto.",
+    items: [
+      "Un rifugio a Trastevere",
+      "Risveglio a Monti",
+      "A due passi dal centro",
+    ],
+    note: "Esempi illustrativi · nessuna disponibilità verificata",
+  },
+  {
+    label: "Un acquisto ragionato",
+    audience: "Personal",
+    prompt: "Cerco una sedia da ufficio comoda, sotto i 250 €. Mi aiuti?",
+    reply: "Certo. Confrontiamo comfort, materiali e condizioni.",
+    search: "Sedia ergonomica · budget 250 €",
+    result: "Il confronto è pronto.",
+    detail: "Tre alternative da valutare, senza acquistare.",
+    items: ["Supporto lombare", "Seduta regolabile", "Compatta per casa"],
+    note: "Esempi illustrativi · nessun prezzo verificato",
+  },
+  {
+    label: "Una ricerca di lavoro",
+    audience: "Business",
+    prompt: "Confronta tre strumenti per gestire i contatti del mio studio.",
+    reply: "Ci penso io. Metto in ordine le informazioni che contano.",
+    search: "CRM · piccolo studio · confronto",
+    result: "Meno schede aperte. Più chiarezza.",
+    detail: "Funzioni, limiti e piani raccolti in un unico posto.",
+    items: [
+      "Gestione dei contatti",
+      "Follow-up e promemoria",
+      "Report del team",
+    ],
+    note: "Esempio illustrativo · nessun servizio collegato",
+  },
+];
+const faqs = [
+  [
+    "Lella è già disponibile?",
+    "Non ancora. Stiamo preparando la prima versione. La lista d’attesa aprirà quando il servizio di iscrizione sarà pronto: servirà a invitare i primi utenti e capire quali attività contano davvero.",
+  ],
+  [
+    "Lella può davvero utilizzare i siti web?",
+    "È la funzionalità principale che stiamo sviluppando: un browser cloud controllato dall’assistente, con possibilità di intervento umano. Le scene mostrate sono dimostrazioni illustrative, non attività reali né una promessa di compatibilità con ogni sito.",
+  ],
+  [
+    "Dovrò condividere le mie password?",
+    "Il progetto prevede che tu acceda direttamente ai siti in una sessione browser protetta. Non ti chiederemo di scrivere password nella chat.",
+  ],
+  [
+    "Può acquistare o inviare messaggi da sola?",
+    "Le azioni importanti, come pagamenti, prenotazioni e invio di comunicazioni, sono progettate per richiedere una tua conferma esplicita.",
+  ],
+  [
+    "Quanto costerà?",
+    "I piani e i prezzi non sono ancora definitivi. L’iscrizione alla lista d’attesa sarà gratuita.",
+  ],
+];
+
+function Preview() {
+  const [scenario, setScenario] = useState(0);
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const item = scenarios[scenario];
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (step === 2) setPlaying(false);
+      else setStep(step + 1);
+    }, 2300);
+    return () => window.clearTimeout(timer);
+  }, [playing, step]);
+  function selectScenario(index: number) {
+    setScenario(index);
+    setStep(0);
+    setPlaying(false);
+  }
+  return (
+    <div className="demo-stage" id="demo">
+      <div className="demo-heading">
+        <div>
+          <span className="section-kicker">BASTA UNA CONVERSAZIONE</span>
+          <h2>
+            Tu chiedi. <span>Lella si attiva.</span>
+          </h2>
+        </div>
+        <span className="preview-badge">
+          <span /> Demo interattiva
+        </span>
+      </div>
+      <div
+        className="scenario-picker"
+        role="group"
+        aria-label="Scegli una dimostrazione"
+      >
+        {scenarios.map((s, i) => (
+          <button
+            key={s.label}
+            aria-pressed={scenario === i}
+            onClick={() => selectScenario(i)}
+          >
+            {i === 2 ? (
+              <BriefcaseBusiness size={15} />
+            ) : i === 0 ? (
+              <Globe2 size={15} />
+            ) : (
+              <Search size={15} />
+            )}{" "}
+            {s.label}
+            <ArrowUpRight size={14} />
+          </button>
+        ))}
+      </div>
+      <div className="product-preview">
+        <aside
+          className="preview-sidebar"
+          aria-label="Interfaccia illustrativa"
+        >
+          <div className="preview-logo">
+            lella<span>.</span>
+          </div>
+          <div className="preview-new">
+            <Plus size={16} /> Nuova conversazione
+          </div>
+          <div className="preview-nav">
+            <MessageCircle size={16} /> Le tue chat
+          </div>
+          <div className="preview-nav">
+            <CalendarDays size={16} /> Attività
+          </div>
+          <div className="preview-nav">
+            <BrainCircuit size={16} /> Memoria
+          </div>
+          <span className="sidebar-label">IL TUO SPAZIO</span>
+          <div className="workspace">
+            <span>{item.audience === "Personal" ? "P" : "B"}</span>
+            {item.audience}
+            <ChevronDown size={13} />
+          </div>
+          <div className="sidebar-bottom">
+            <span className="profile-dot">T</span>
+            <div>
+              Il tuo spazio<small>Un po’ più leggero.</small>
+            </div>
+          </div>
+        </aside>
+        <div className="preview-main">
+          <div className="preview-top">
+            <span>
+              <span className="status-dot" /> Lella è qui per te
+            </span>
+            <span>ANTEPRIMA</span>
+          </div>
+          <div className="conversation" key={scenario}>
+            <div className="user-message">{item.prompt}</div>
+            <div className="assistant-message">
+              <Mascot decorative />
+              <div>
+                <strong>{item.reply}</strong>
+                <p>Ti mostro come potrebbe funzionare.</p>
+                <div className="task-window">
+                  <div className="task-window-bar">
+                    <Globe2 size={14} />
+                    <span>Il browser di Lella</span>
+                    <span className="task-state">
+                      {["Ricerca", "Confronto", "Pronto"][step]}
+                    </span>
+                  </div>
+                  <div className="task-address">
+                    <LockKeyhole size={11} />
+                    {item.search}
+                  </div>
+                  <div className="task-options">
+                    {item.items.map((text, i) => (
+                      <div key={text}>
+                        <span className={`option-art option-art-${i}`}>
+                          <span />
+                        </span>
+                        <div>
+                          <strong>{text}</strong>
+                          <span className="skeleton-line" />
+                          <span className="skeleton-line short" />
+                        </div>
+                        {step === 2 && <Check size={15} />}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="task-window-foot">
+                    <span className="status-dot" />
+                    {
+                      [
+                        "Cerco le informazioni utili",
+                        "Confronto le alternative",
+                        "In attesa della tua scelta",
+                      ][step]
+                    }
+                  </div>
+                </div>
+                <div className="demo-result" aria-live="polite">
+                  <span className="result-symbol">
+                    {step === 2 ? <Check size={17} /> : <Search size={17} />}
+                  </span>
+                  <div>
+                    <strong>
+                      {step === 2
+                        ? item.result
+                        : step === 1
+                          ? "Metto tutto a confronto."
+                          : "Parto dalla tua richiesta."}
+                    </strong>
+                    <p>
+                      {step === 2
+                        ? item.detail
+                        : step === 1
+                          ? "Servizi, dettagli e condizioni. Senza saltare passaggi."
+                          : "Tu puoi seguire ogni passaggio e intervenire."}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="preview-input">
+            <span>Una cosa in meno a cui pensare.</span>
+            <span>
+              <ArrowUpRight size={17} />
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="demo-controls">
+        <div
+          className="demo-steps"
+          role="group"
+          aria-label="Passaggio della dimostrazione"
+        >
+          {["Chiedi", "Lella cerca", "Scegli tu"].map((label, index) => (
+            <button
+              key={label}
+              aria-pressed={step === index}
+              onClick={() => {
+                setStep(index);
+                setPlaying(false);
+              }}
+            >
+              <span>{index + 1}</span>
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          className="demo-play"
+          onClick={() => {
+            if (step === 2 && !playing) setStep(0);
+            setPlaying(!playing);
+          }}
+          aria-label={
+            playing
+              ? "Metti in pausa la demo"
+              : step === 2
+                ? "Rivedi la demo"
+                : "Riproduci la demo"
+          }
+        >
+          {playing ? (
+            <Pause size={15} />
+          ) : step === 2 ? (
+            <RotateCcw size={15} />
+          ) : (
+            <Play size={15} />
+          )}
+          <span>{playing ? "Pausa" : step === 2 ? "Rivedi" : "Riproduci"}</span>
+        </button>
+      </div>
+      <p className="demo-disclaimer">
+        {item.note}. Questa demo non esegue attività online.
+      </p>
+    </div>
+  );
+}
+
+function Waitlist({
+  open,
+  audience,
+  onAudience,
+}: {
+  open: boolean;
+  audience: Audience;
+  onAudience: (value: Audience) => void;
+}) {
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+  const [error, setError] = useState("");
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status === "success") resultRef.current?.focus();
+  }, [status]);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!open || status === "loading") return;
+    const data = new FormData(event.currentTarget);
+    setStatus("loading");
+    setError("");
+    try {
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({
+          email: data.get("email"),
+          audience,
+          task: data.get("task"),
+          consent: data.get("consent") === "on",
+          website: data.get("website"),
+        }),
+      });
+      const body = await response.json();
+      if (!response.ok)
+        throw new Error(
+          body.error || "Iscrizione non riuscita. Riprova tra poco.",
+        );
+      setStatus("success");
+    } catch (error) {
+      setError(
+        error instanceof Error &&
+          !["TimeoutError", "TypeError", "SyntaxError"].includes(error.name)
+          ? error.message
+          : "Il server non risponde. Riprova tra poco.",
+      );
+      setStatus("error");
+    }
+  }
+  if (status === "success")
+    return (
+      <div
+        className="signup-success"
+        role="status"
+        tabIndex={-1}
+        ref={resultRef}
+      >
+        <Check size={28} />
+        <h3>Sei nella lista.</h3>
+        <p>Ti scriveremo quando sarà il tuo momento di conoscere Lella.</p>
+      </div>
+    );
+  return (
+    <form className="signup" onSubmit={submit} aria-busy={status === "loading"}>
+      <div className="signup-title">
+        <span>Il tuo accesso a Lella.</span>
+        <span className="tiny-label">
+          {open ? "ACCESSO ANTICIPATO" : "APERTURA PROSSIMAMENTE"}
+        </span>
+      </div>
+      <div className="segment" role="group" aria-label="Come useresti Lella?">
+        {(["personal", "business"] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={audience === value}
+            onClick={() => onAudience(value)}
+          >
+            {value === "personal" ? (
+              <Sparkles size={16} />
+            ) : (
+              <BriefcaseBusiness size={16} />
+            )}{" "}
+            {value === "personal" ? "Per me" : "Per il lavoro"}
+            {audience === value && <Check size={14} />}
+          </button>
+        ))}
+      </div>
+      <label htmlFor="waitlist-email">La tua email</label>
+      <input
+        id="waitlist-email"
+        name="email"
+        type="email"
+        placeholder="nome@esempio.it"
+        autoComplete="email"
+        maxLength={254}
+        required
+        disabled={!open || status === "loading"}
+      />
+      <label htmlFor="waitlist-task">
+        Cosa vorresti delegare? <span>Facoltativo</span>
+      </label>
+      <textarea
+        id="waitlist-task"
+        name="task"
+        placeholder="La prima cosa che toglieresti dalla tua lista…"
+        maxLength={500}
+        rows={2}
+        disabled={!open || status === "loading"}
+      />
+      <div className="honeypot" aria-hidden="true">
+        <label htmlFor="website">Sito web</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
+      <label className="consent">
+        <input
+          name="consent"
+          type="checkbox"
+          required
+          disabled={!open || status === "loading"}
+        />
+        <span>
+          Acconsento al trattamento dei dati per la lista d’attesa, come
+          descritto nell’<a href="/privacy">informativa privacy</a>.
+        </span>
+      </label>
+      <button
+        className="button signup-submit"
+        type="submit"
+        disabled={!open || status === "loading"}
+      >
+        {status === "loading"
+          ? "Iscrizione in corso…"
+          : open
+            ? "Entra nella lista d’attesa"
+            : "Le iscrizioni apriranno presto"}
+        <ArrowUpRight size={18} />
+      </button>
+      <div aria-live="polite">
+        {status === "error" && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+      <p className="signup-note">
+        {open
+          ? "Iscrizione gratuita. Solo aggiornamenti sull’accesso a Lella."
+          : "Stiamo preparando tutto. Per ora non raccogliamo dati."}
+      </p>
+    </form>
+  );
+}
+
+export function Landing({ registrationsOpen }: { registrationsOpen: boolean }) {
+  const [dark, setDark] = useState(true);
+  const [menu, setMenu] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [audience, setAudience] = useState<Audience>("personal");
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme !== "light");
+    const elements = document.querySelectorAll(".reveal");
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }),
+      { threshold: 0.08 },
+    );
+    elements.forEach((element) => {
+      element.classList.add("reveal-ready");
+      observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!menu) return;
+    function close(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenu(false);
+        menuButton.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [menu]);
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.dataset.theme = next ? "dark" : "light";
+    try {
+      localStorage.setItem("lella-theme", next ? "dark" : "light");
+    } catch {
+      /* Theme still works when storage is unavailable. */
+    }
+  }
+  return (
+    <div className="site-shell">
+      <a className="skip-link" href="#main">
+        Vai al contenuto
+      </a>
+      <header className="header">
+        <a className="logo" href="#top" aria-label="Lella, inizio pagina">
+          lella<span>.</span>
+        </a>
+        <nav
+          id="main-navigation"
+          className={menu ? "nav open" : "nav"}
+          aria-label="Navigazione principale"
+        >
+          <a href="#come-funziona" onClick={() => setMenu(false)}>
+            Come funziona
+          </a>
+          <a href="#per-chi" onClick={() => setMenu(false)}>
+            Personal & Business
+          </a>
+          <a href="#domande" onClick={() => setMenu(false)}>
+            FAQ
+          </a>
+          <a
+            className="mobile-cta"
+            href="#waitlist"
+            onClick={() => setMenu(false)}
+          >
+            Lista d’attesa <ArrowUpRight size={16} />
+          </a>
+        </nav>
+        <div className="header-actions">
+          <button
+            className="icon-button theme-button"
+            onClick={toggleTheme}
+            aria-label={dark ? "Passa al tema chiaro" : "Passa al tema scuro"}
+          >
+            <Sun className="sun-icon" size={18} />
+            <Moon className="moon-icon" size={18} />
+          </button>
+          <a className="header-cta" href="#waitlist">
+            Conosci Lella <ArrowUpRight size={16} />
+          </a>
+          <button
+            ref={menuButton}
+            className="icon-button menu-button"
+            onClick={() => setMenu(!menu)}
+            aria-expanded={menu}
+            aria-controls="main-navigation"
+            aria-label={menu ? "Chiudi menu" : "Apri menu"}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <main id="main">
+        <section className="hero" id="top">
+          <div className="hero-atmosphere" aria-hidden="true" />
+          <div className="hero-copy">
+            <div className="hero-eyebrow">
+              <div className="hero-cloud">
+                <Mascot decorative />
+              </div>
+              <span>LA TUA VITA. IL TUO LAVORO. GESTITI.</span>
+            </div>
+            <h1>
+              Una chat.{" "}
+              <span>
+                Molte meno
+                <br className="desktop-break" /> cose a cui pensare.
+              </span>
+            </h1>
+            <p>
+              Personale quando serve. Professionale quando conta.
+              <br className="desktop-break" /> Lella è l’assistente AI che
+              stiamo costruendo per passare dalle richieste ai risultati.
+            </p>
+            <div className="hero-actions">
+              <a className="button button-dark" href="#waitlist">
+                Richiedi l’accesso anticipato <ArrowUpRight size={17} />
+              </a>
+              <a className="hero-demo-link" href="#demo">
+                Esplora la demo <ArrowRight size={16} />
+              </a>
+            </div>
+            <div className="hero-note">
+              <span className="status-dot" /> In sviluppo · Iscrizioni
+              prossimamente
+            </div>
+          </div>
+          <div className="product-showcase">
+            <div className="showcase-label">
+              <span>LELLA DESKTOP</span>
+              <span>UN UNICO SPAZIO, DAL PENSIERO ALL’AZIONE</span>
+            </div>
+            <a
+              className="showcase-image"
+              href="/images/lella-desktop-reference.png"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Apri l’anteprima desktop di Lella a dimensione intera"
+            >
+              <Image
+                src="/images/lella-desktop-reference.png"
+                width={1176}
+                height={783}
+                alt="Concept di Lella: chat, browser, risultati a confronto, attività e agenti in un’unica interfaccia scura."
+                sizes="(max-width: 640px) 96vw, (max-width: 1280px) 92vw, 1180px"
+                priority
+              />
+            </a>
+            <div className="showcase-caption">
+              <span>
+                Concept del prodotto · Le attività e i risultati mostrati sono
+                illustrativi.
+              </span>
+              <a href="#come-funziona">
+                Scopri Lella <ArrowDown size={14} />
+              </a>
+            </div>
+          </div>
+        </section>
+        <section className="intro-section section-wrap" id="come-funziona">
+          <div className="intro-heading reveal">
+            <span className="section-kicker">
+              UN’ASSISTENTE CHE VA OLTRE LE RISPOSTE
+            </span>
+            <h2>
+              Dalla richiesta al risultato.
+              <br />
+              <span>Il contesto resta nella chat.</span>
+            </h2>
+            <p>
+              Ricerche, confronti e attività online in una conversazione
+              continua. Segui i passaggi nel browser di Lella, confronta i
+              risultati e scegli come procedere.
+            </p>
+          </div>
+          <div className="reveal">
+            <Preview />
+          </div>
+          <div className="how-grid reveal">
+            {[
+              {
+                title: "Parlale come parli tu.",
+                body: "Un messaggio, anche imperfetto. Racconta quello che vuoi ottenere, senza imparare nuovi comandi.",
+                icon: MessageCircle,
+                label: "CHIEDI",
+              },
+              {
+                title: "Segui quello che fa.",
+                body: "Il browser di Lella è pensato per lavorare sui siti web. Tu vedi i passaggi e puoi intervenire.",
+                icon: Globe2,
+                label: "LELLA AGISCE",
+              },
+              {
+                title: "L’ultima parola è tua.",
+                body: "Prima di prenotare, acquistare o inviare qualcosa, il progetto prevede una tua conferma esplicita.",
+                icon: ShieldCheck,
+                label: "DECIDI TU",
+              },
+            ].map((item, i) => (
+              <article key={item.title}>
+                <div className="how-top">
+                  <span>
+                    0{i + 1} / {item.label}
+                  </span>
+                  <item.icon size={22} />
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="worlds-section" id="per-chi">
+          <div className="section-wrap">
+            <div className="section-heading reveal">
+              <div>
+                <span className="section-kicker">UNA LELLA, DUE MONDI</span>
+                <h2>
+                  La vita è piena.
+                  <br />
+                  <span>Facciamole spazio.</span>
+                </h2>
+              </div>
+              <p>
+                Per i tuoi giorni.
+                <br />
+                Per quello che vuoi costruire.
+              </p>
+            </div>
+            <div className="world-grid">
+              <article className="world-card personal-card reveal">
+                <div className="world-top">
+                  <span>LELLA PERSONAL</span>
+                  <Sparkles size={22} />
+                </div>
+                <h3>
+                  Il tuo tempo.
+                  <br />
+                  Di nuovo tuo.
+                </h3>
+                <p>
+                  Quel viaggio da organizzare. L’acquisto da confrontare. Tutte
+                  quelle piccole cose che restano lì, nella tua testa.
+                </p>
+                <div className="personal-art" aria-hidden="true">
+                  <div className="use-case-message">
+                    <span>Tu</span>Un weekend a Roma, vicino al centro.
+                  </div>
+                  <div className="use-case-answer">
+                    <Mascot decorative />
+                    <div>
+                      <strong>Le opzioni, tutte in ordine.</strong>
+                      <span>Posizione · Disponibilità · Condizioni</span>
+                    </div>
+                  </div>
+                  <div className="use-case-progress">
+                    <Check size={13} /> Tu scegli. Lella ti accompagna.
+                  </div>
+                </div>
+                <div className="world-footer">
+                  <span>Viaggi · Acquisti · Quotidianità</span>
+                  <a
+                    href="#waitlist"
+                    onClick={() => setAudience("personal")}
+                    aria-label="Scegli Lella Personal per la lista d’attesa"
+                  >
+                    <ArrowUpRight size={22} />
+                  </a>
+                </div>
+              </article>
+              <article className="world-card business-card reveal">
+                <div className="world-top">
+                  <span>LELLA BUSINESS</span>
+                  <BriefcaseBusiness size={22} />
+                </div>
+                <h3>
+                  Le tue idee.
+                  <br />
+                  Una mano in più.
+                </h3>
+                <p>
+                  Ricerche, confronti, report. Agenti specializzati per
+                  alleggerire le attività ripetitive e dare più spazio al tuo
+                  lavoro.
+                </p>
+                <div className="business-art" aria-hidden="true">
+                  <div className="report-card">
+                    <div>
+                      <span className="report-dot" /> Ricerca di mercato
+                      <span>↗</span>
+                    </div>
+                    <span className="report-line" />
+                    <span className="report-line short" />
+                    <div className="report-bars">
+                      {[35, 58, 46, 74, 66, 92, 82].map((height, i) => (
+                        <i key={i} style={{ height: `${height}%` }} />
+                      ))}
+                    </div>
+                    <small>Anteprima illustrativa</small>
+                  </div>
+                  <span className="report-check">
+                    <Check size={25} />
+                  </span>
+                </div>
+                <div className="world-footer">
+                  <span>Ricerche · Report · Attività ripetitive</span>
+                  <a
+                    href="#waitlist"
+                    onClick={() => setAudience("business")}
+                    aria-label="Scegli Lella Business per la lista d’attesa"
+                  >
+                    <ArrowUpRight size={22} />
+                  </a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section className="mobile-product-section section-wrap">
+          <div className="mobile-product-copy reveal">
+            <span className="section-kicker">
+              LO STESSO CONTESTO. OVUNQUE SEI.
+            </span>
+            <h2>
+              La conversazione
+              <br />
+              <span>continua con te.</span>
+            </h2>
+            <p>
+              Dal desktop al telefono, il progetto è uno: ritrovare richieste,
+              risultati e prossimi passi nello stesso spazio.
+            </p>
+            <div className="mobile-features">
+              <span>
+                <MessageCircle size={16} /> La tua chat, sempre al centro
+              </span>
+              <span>
+                <BrainCircuit size={16} /> Memoria e attività collegate
+              </span>
+              <span>
+                <ShieldCheck size={16} /> Conferme prima di procedere
+              </span>
+            </div>
+            <small>Concept mobile · Funzionalità in sviluppo</small>
+          </div>
+          <div
+            className="phone-pair reveal"
+            aria-label="Concept dell’app mobile Lella"
+          >
+            <div className="phone-window phone-chat">
+              <Image
+                src="/images/lella-mobile-reference.png"
+                width={1536}
+                height={1024}
+                sizes="1536px"
+                alt="Interfaccia mobile di Lella: una conversazione con ricerca hotel e risultati."
+              />
+            </div>
+            <div className="phone-window phone-business">
+              <Image
+                src="/images/lella-mobile-reference.png"
+                width={1536}
+                height={1024}
+                sizes="1536px"
+                alt="Lella Business su mobile: ricerca clienti, analisi e proposte."
+              />
+            </div>
+          </div>
+        </section>
+        <section className="memory-section section-wrap">
+          <div className="memory-art reveal" aria-hidden="true">
+            <div className="memory-ring ring-one" />
+            <div className="memory-ring ring-two" />
+            <Mascot decorative />
+            <span className="memory-tag tag-one">
+              <span /> Le tue preferenze
+            </span>
+            <span className="memory-tag tag-two">
+              <span /> I tuoi progetti
+            </span>
+            <span className="memory-tag tag-three">
+              <span /> Quello che conta
+            </span>
+            <span className="memory-caption">
+              MENO RIPETIZIONI. PIÙ CONTINUITÀ.
+            </span>
+          </div>
+          <div className="memory-copy reveal">
+            <span className="section-kicker">
+              TI CONOSCE. CON IL TUO PERMESSO.
+            </span>
+            <h2>
+              Ripartire da te.
+              <br />
+              <span>Non da zero.</span>
+            </h2>
+            <p>
+              Lella è pensata per ricordare quello che scegli di condividere. Le
+              tue preferenze, i tuoi progetti, il modo in cui ti piace fare le
+              cose.
+            </p>
+            <ul>
+              <li>
+                <Check size={16} /> Memorie personali e professionali separate
+              </li>
+              <li>
+                <Check size={16} /> Informazioni che puoi controllare e
+                cancellare
+              </li>
+              <li>
+                <Check size={16} /> Il contesto giusto, alla prossima
+                conversazione
+              </li>
+            </ul>
+            <span className="development-note">Funzionalità in sviluppo</span>
+          </div>
+        </section>
+        <section className="trust-section section-wrap reveal">
+          <div className="trust-lock">
+            <LockKeyhole size={28} />
+          </div>
+          <div>
+            <span className="section-kicker">L’AI AIUTA. TU DECIDI.</span>
+            <h2>
+              Il controllo
+              <br />
+              resta tuo.
+            </h2>
+          </div>
+          <div className="trust-copy">
+            <p>
+              Stiamo costruendo Lella attorno a permessi chiari, accessi gestiti
+              da te e approvazioni prima delle azioni importanti.
+            </p>
+            <div>
+              <span>
+                <ShieldCheck size={16} /> Conferme esplicite
+              </span>
+              <span>
+                <Globe2 size={16} /> Browser controllabile
+              </span>
+            </div>
+          </div>
+        </section>
+        <section className="faq-section section-wrap" id="domande">
+          <div className="reveal">
+            <span className="section-kicker">PARLIAMONE</span>
+            <h2>
+              Domande?
+              <br />
+              <span>Ci sta.</span>
+            </h2>
+            <p>
+              Un progetto nuovo.
+              <br />
+              Risposte senza giri di parole.
+            </p>
+          </div>
+          <div className="faq-items reveal">
+            {faqs.map(([question, answer], index) => (
+              <article
+                className={`faq-item ${openFaq === index ? "expanded" : ""}`}
+                key={question}
+              >
+                <h3>
+                  <button
+                    id={`faq-trigger-${index}`}
+                    aria-expanded={openFaq === index}
+                    aria-controls={`faq-panel-${index}`}
+                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  >
+                    {question}
+                    <Plus size={20} />
+                  </button>
+                </h3>
+                <div
+                  id={`faq-panel-${index}`}
+                  role="region"
+                  aria-labelledby={`faq-trigger-${index}`}
+                  hidden={openFaq !== index}
+                >
+                  <p>{answer}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="waitlist-section" id="waitlist">
+          <div className="waitlist-inner">
+            <div className="waitlist-copy reveal">
+              <Mascot decorative />
+              <span className="section-kicker">IL PROSSIMO PASSO, INSIEME</span>
+              <h2>
+                Più spazio
+                <br />
+                alla tua vita.
+                <br />
+                <span>Arriva Lella.</span>
+              </h2>
+              <p>
+                Stiamo dando forma a un modo più leggero di vivere e lavorare
+                online. Il primo capitolo è quasi qui.
+              </p>
+              <div className="waitlist-caption">
+                <span className="status-dot" />{" "}
+                {registrationsOpen
+                  ? "Lista d’attesa aperta"
+                  : "In preparazione, con cura."}
+              </div>
+            </div>
+            <div className="reveal">
+              <Waitlist
+                open={registrationsOpen}
+                audience={audience}
+                onAudience={setAudience}
+              />
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className="footer section-wrap">
+        <div className="footer-top">
+          <a className="logo" href="#top">
+            lella<span>.</span>
+          </a>
+          <p>
+            La tua vita. Il tuo lavoro.
+            <br />
+            Gestiti.
+          </p>
+          <a href="#top" className="back-top">
+            Torna su <ArrowUpRight size={18} />
+          </a>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Lella · Progetto in sviluppo</span>
+          <span>Immaginata per la vita reale.</span>
+          <a href="/privacy">
+            Privacy <ArrowUpRight size={13} />
+          </a>
+        </div>
+      </footer>
+    </div>
+  );
+}

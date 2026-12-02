@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {moduleLoader} from './server-module-loader.mjs';
+const {deliveryNeedsFetchFallback,asksForInput}=moduleLoader()('lib/agent/delivery-gate.ts');
+const response=(sources,type='answer')=>({sends:[{type,text:'Result',cards:[]}],notes:{facts:[{fact:'Observed',sources}]}});
+const failed=new Map([['https://official.example/old',1]]),retrieved=new Set(['https://official.example/service']);
+test('an unsuccessful lead cannot veto a result sourced from a successful alternative',()=>{assert.equal(deliveryNeedsFetchFallback(response(['https://official.example/service']),failed,retrieved),undefined);});
+test('a failed page actually cited still requires recovery',()=>{assert.deepEqual(deliveryNeedsFetchFallback(response(['https://official.example/old']),failed,retrieved),['https://official.example/old',1]);});
+test('no successful source still triggers bounded recovery',()=>{assert.deepEqual(deliveryNeedsFetchFallback(response([]),failed,new Set()),['https://official.example/old',1]);});
+test('a necessary question or login pause does not get blocked by an unrelated failed source',()=>{const reply=response([],'question');assert.equal(asksForInput(reply),true);assert.equal(deliveryNeedsFetchFallback(reply,failed,new Set()),undefined);});
+const {unattemptedBrowserHandoff}=moduleLoader()('lib/agent/delivery-gate.ts');
+test('screenshot or unsupported resume claims require an actual browser attempt',()=>{for(const type of ['answer','question']){const raw={sends:[{type,text:'Non posso riprendere la sessione ASST da qui. Se alleghi una schermata posso aiutarti.'}]};assert.equal(unattemptedBrowserHandoff(raw,false),true);assert.equal(unattemptedBrowserHandoff(raw,true),false);}assert.equal(unattemptedBrowserHandoff({sends:[{type:'question',text:'In quale comune risiedi?'}]},false),false);});
+
+test('access disclaimers cannot substitute for checking the saved browser',()=>{const reply={sends:[{type:'answer',text:'Mi hai già delegato la scelta. Qui però non ho accesso alla sessione del portale, quindi non posso verificare la disponibilità.'}]};assert.equal(unattemptedBrowserHandoff(reply,false),true);assert.equal(unattemptedBrowserHandoff(reply,true),false);});
+const {bureaucracyActionRequested}=moduleLoader()('lib/agent/service-intent.ts');
+test('delegation resumes an open task even when recent messages omit service names',()=>{const messages=[{role:'assistant',content:'Completa il modulo riservato.'},{role:'user',content:'ok vai selezionali per me'}];assert.equal(bureaucracyActionRequested(messages,true),true);assert.equal(bureaucracyActionRequested(messages,false),false);for(const content of ['stop','non procedere','quanto costa?'])assert.equal(bureaucracyActionRequested([{role:'user',content}],true),false);});

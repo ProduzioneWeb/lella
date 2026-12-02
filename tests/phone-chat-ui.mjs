@@ -1,0 +1,17 @@
+import {chromium} from 'playwright-core';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+const page=await browser.newPage({viewport:{width:360,height:800},isMobile:true,hasTouch:true});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto(fs.readFileSync('.local/phone-preview-link.txt','utf8'));
+assert.equal(await page.evaluate(()=>window.isSecureContext),false);
+assert.equal(await page.evaluate(()=>typeof crypto.randomUUID),'undefined');
+const input=page.getByRole('textbox',{name:'Messaggio a Lella'});
+await input.fill('Quanto fa 2 + 2?');await page.getByRole('button',{name:'Invia messaggio',exact:true}).click();
+await page.locator('.aw-result-bubble').waitFor({timeout:180000});
+assert.match(await page.locator('.aw-result-bubble').last().innerText(),/4|quattro/i);
+await input.focus();assert.equal(await input.evaluate(el=>getComputedStyle(el).outlineStyle),'none');
+await page.screenshot({path:'output/playwright/phone-chat-fixed.png',fullPage:true});
+await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:'output/playwright/phone-chat-fixed-desktop.png',fullPage:true});
+assert.deepEqual(errors,[]);await browser.close();console.log('HTTP LAN: actual model response received; secure-context UUID fallback and borderless input passed.');

@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {moduleLoader} from './server-module-loader.mjs';
+const bindings=new Map();
+const load=moduleLoader({[path.resolve('lib/agent/secure-store.ts')]:{getSecure:owner=>bindings.get(owner)}});
+const {validateOrgoBinding,orgoBinding,orgoIdentity,connectOrgo,ORGO_BROWSER_BOOTSTRAP}=load('lib/orgo/client.ts');
+const valid={computerId:'test-computer',apiKey:'fixture',sshHost:'example.org',sshPort:2222,privateKeyPath:'/tmp/key',knownHostsPath:'/tmp/hosts',expires:Date.now()+60000};
+test('Orgo bindings are owner scoped and never fall back to operator credentials',()=>{bindings.set('alice',valid);assert.equal(orgoBinding('alice').computerId,'test-computer');assert.throws(()=>orgoBinding('bob'),/collega un computer/);assert.notEqual(orgoIdentity('alice'),orgoIdentity('bob'));});
+test('expired Orgo bindings fail closed without renewing paid compute',()=>{assert.throws(()=>validateOrgoBinding({...valid,expires:1}),/scaduto/);});
+test('Orgo rejects malformed SSH endpoints and computer identifiers',()=>{for(const change of [{sshHost:'-oProxyCommand=evil'},{sshPort:0},{computerId:'../../other'},{privateKeyPath:'relative'}])assert.throws(()=>validateOrgoBinding({...valid,...change}));});
+test('stopped Orgo computer never opens an SSH tunnel or launches a replacement',async()=>{bindings.set('stopped',valid);const original=globalThis.fetch;const calls=[];globalThis.fetch=async(url,options)=>{calls.push({url,method:options.method});return Response.json({id:valid.computerId,status:'stopped'});};try{await assert.rejects(connectOrgo('stopped'),/non è in esecuzione/);assert.equal(calls.length,1);assert.equal(calls[0].method,'GET');}finally{globalThis.fetch=original;}});
+test('browser bootstrap exposes CDP only on loopback with a separate profile',()=>{assert.match(ORGO_BROWSER_BOOTSTRAP,/remote-debugging-address=127\.0\.0\.1/);assert.match(ORGO_BROWSER_BOOTSTRAP,/user-data-dir=\/tmp\/lella-orgo-browser/);assert.doesNotMatch(ORGO_BROWSER_BOOTSTRAP,/https?:\/\/(?!127\.0\.0\.1)/);});

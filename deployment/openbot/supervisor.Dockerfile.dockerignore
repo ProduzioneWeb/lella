@@ -1,0 +1,5 @@
+**
+!deployment/
+!deployment/openbot/
+!deployment/openbot/harden-supervisor.mjs
+!deployment/openbot/LICENSE.openbot

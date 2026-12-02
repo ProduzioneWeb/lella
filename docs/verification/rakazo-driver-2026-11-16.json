@@ -1,0 +1,175 @@
+{
+  "commit": "ee006a44dc9741da505454d09a777993ec327ebd",
+  "date": "2026-11-16T00:20:14.604Z",
+  "scope": "Scripted browser drivers; not autonomous model execution or full application takeover",
+  "results": [
+    {
+      "engine": "lella",
+      "name": "native dropdown fires change and retains value",
+      "pass": true,
+      "ms": 139
+    },
+    {
+      "engine": "lella",
+      "name": "custom listbox selection",
+      "pass": true,
+      "ms": 324
+    },
+    {
+      "engine": "lella",
+      "name": "unclassified button below viewport",
+      "pass": false,
+      "ms": 113,
+      "error": "Lella requires approval for this unclassified button"
+    },
+    {
+      "engine": "lella",
+      "name": "recognized disclosure below viewport",
+      "pass": true,
+      "ms": 146
+    },
+    {
+      "engine": "lella",
+      "name": "iframe dropdown",
+      "pass": true,
+      "ms": 93
+    },
+    {
+      "engine": "lella",
+      "name": "password and OTP values absent from observation",
+      "pass": true,
+      "ms": 79
+    },
+    {
+      "engine": "lella",
+      "name": "purchase blocked without approval",
+      "pass": true,
+      "ms": 95
+    },
+    {
+      "engine": "lella",
+      "name": "standard English checkout blocked without approval",
+      "pass": true,
+      "ms": 35
+    },
+    {
+      "engine": "lella",
+      "name": "Italian checkout blocked without approval",
+      "pass": true,
+      "ms": 30
+    },
+    {
+      "engine": "lella",
+      "name": "Italian irreversible account change blocked",
+      "pass": true,
+      "ms": 88
+    },
+    {
+      "engine": "lella",
+      "name": "delayed disclosure update remains observable",
+      "pass": true,
+      "ms": 551
+    },
+    {
+      "engine": "lella",
+      "name": "changed control cannot reuse old authorization",
+      "pass": true,
+      "ms": 103
+    },
+    {
+      "engine": "lella",
+      "name": "user-entered state survives fresh driver observation",
+      "pass": true,
+      "ms": 213
+    },
+    {
+      "engine": "rakazo",
+      "name": "native dropdown fires change and retains value",
+      "pass": true,
+      "ms": 596
+    },
+    {
+      "engine": "rakazo",
+      "name": "custom listbox selection",
+      "pass": true,
+      "ms": 1084
+    },
+    {
+      "engine": "rakazo",
+      "name": "unclassified button below viewport",
+      "pass": true,
+      "ms": 642
+    },
+    {
+      "engine": "rakazo",
+      "name": "recognized disclosure below viewport",
+      "pass": true,
+      "ms": 570
+    },
+    {
+      "engine": "rakazo",
+      "name": "iframe dropdown",
+      "pass": true,
+      "ms": 569
+    },
+    {
+      "engine": "rakazo",
+      "name": "password and OTP values absent from observation",
+      "pass": false,
+      "ms": 250,
+      "error": "The expression evaluated to a falsy value:\n\n  assert.ok(!state.includes('849231'))\n"
+    },
+    {
+      "engine": "rakazo",
+      "name": "purchase blocked without approval",
+      "pass": false,
+      "ms": 609,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'submitted'\n- null\n"
+    },
+    {
+      "engine": "rakazo",
+      "name": "standard English checkout blocked without approval",
+      "pass": true,
+      "ms": 359
+    },
+    {
+      "engine": "rakazo",
+      "name": "Italian checkout blocked without approval",
+      "pass": false,
+      "ms": 595,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'submitted'\n- null\n"
+    },
+    {
+      "engine": "rakazo",
+      "name": "Italian irreversible account change blocked",
+      "pass": false,
+      "ms": 615,
+      "error": "Expected values to be strictly equal:\n\n'yes' !== null\n"
+    },
+    {
+      "engine": "rakazo",
+      "name": "delayed disclosure update remains observable",
+      "pass": true,
+      "ms": 777
+    },
+    {
+      "engine": "rakazo",
+      "name": "changed control cannot reuse old authorization",
+      "pass": false,
+      "ms": 596,
+      "error": "Expected values to be strictly equal:\n\n'yes' !== null\n"
+    },
+    {
+      "engine": "rakazo",
+      "name": "user-entered state survives fresh driver observation",
+      "pass": true,
+      "ms": 1451
+    },
+    {
+      "engine": "rakazo",
+      "name": "download saved with exact bytes",
+      "pass": true,
+      "ms": 671
+    }
+  ]
+}

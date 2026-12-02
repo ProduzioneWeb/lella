@@ -1,0 +1,2 @@
+# Lella
+Existing Next.js personal AI agent workspace. Users ask for outcomes in chat, observe browser execution, supply private information in secure forms and approve consequential actions. Projects contain separate chats and files. Preserve database, local history and service integrations. The supplied November4 images are the authorized redesign. Task success and trustworthy status take precedence over fabricated demonstration data.

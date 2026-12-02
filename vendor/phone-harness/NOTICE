@@ -1,0 +1,3 @@
+Source: https://github.com/phone-harness/phone-harness
+Commit: 4bebff105af853215fb74c958c2c5e78bc275be2
+Unmodified Android transport subset; Lella pins an account-scoped cloud device in scripts/phone-harness-android.py.

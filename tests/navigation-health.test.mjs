@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {moduleLoader} from './server-module-loader.mjs';const {navigationFailure}=moduleLoader()('lib/agent/navigation-health.ts');
+test('HTTP errors return discovery recovery, never login',()=>{for(const httpStatus of [403,404,500,503])assert.equal(navigationFailure({url:'https://example.org/service',httpStatus}).recovery,'search_alternative');});
+test('courtesy error pages with HTTP 200 are recognized by heading',()=>assert.equal(navigationFailure({url:'https://example.org/error',httpStatus:200,heading:'Pagina non disponibile'}).kind,'service_unavailable'));
+test('normal authentication and articles mentioning errors are not error documents',()=>{assert.equal(navigationFailure({url:'https://example.org/login',httpStatus:200,heading:'Autenticazione'}),null);assert.equal(navigationFailure({url:'https://example.org/service',httpStatus:200,heading:'Richiedere un certificato'}),null);});

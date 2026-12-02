@@ -1,0 +1,31 @@
+services:
+  computer-image:
+    profiles: [build]
+    image: lella-openbot-computer:b6932d3-v1
+    build:
+      context: ../..
+      dockerfile: deployment/openbot/computer.Dockerfile
+      additional_contexts:
+        openbot: https://github.com/CopilotKit/OpenBot.git#b6932d31a8d6e7896c15139dfc27a6c6911deb27
+    command: ['true']
+  supervisor:
+    image: lella-openbot-supervisor:b6932d3-v1
+    build:
+      context: ../..
+      dockerfile: deployment/openbot/supervisor.Dockerfile
+      additional_contexts:
+        openbot: https://github.com/CopilotKit/OpenBot.git#b6932d31a8d6e7896c15139dfc27a6c6911deb27
+    ports: ['127.0.0.1:4312:4300']
+    environment:
+      PORT: '4300'
+      SUPERVISOR_TOKEN: ${LELLA_OPENBOT_SUPERVISOR_TOKEN:?required}
+      COMPUTER_TOKEN: ${LELLA_OPENBOT_COMPUTER_SECRET:?required}
+      COMPUTER_NAMESPACE: lella
+      COMPUTER_IMAGE: ${LELLA_OPENBOT_IMAGE:-lella-openbot-computer:b6932d3-v1}
+      COMPUTER_BROWSER_MODE: ${LELLA_OPENBOT_BROWSER_MODE:-headless}
+      COMPUTER_MEMORY_BYTES: '1073741824'
+    volumes: ['/var/run/docker.sock:/var/run/docker.sock']
+    init: true
+    restart: unless-stopped
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]

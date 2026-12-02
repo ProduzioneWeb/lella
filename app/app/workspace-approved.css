@@ -1,0 +1,172 @@
+/* Authoritative user reference: DESIGN.md, 13 November 2026. */
+.lella-app.aw-client {
+ --aw-bg:#10101b;--aw-panel:rgba(37,35,53,.78);--aw-raised:rgba(76,66,98,.65);--aw-text:#f7f6fb;--aw-muted:#cec9dc;--aw-accent:#bd8cf7;--aw-line:rgba(216,198,247,.19);
+ --lr-rim:rgba(222,200,255,.44);--lr-highlight:rgba(255,255,255,.20);--lr-glass:linear-gradient(145deg,rgba(225,211,255,.15),rgba(73,66,99,.20) 40%,rgba(30,29,43,.78));
+ --lr-selected:linear-gradient(115deg,#b978ed,#55406e);--lr-shadow:0 12px 32px rgba(0,0,0,.20),inset 0 1px 1px var(--lr-highlight);
+ --lr-glow:0 0 18px rgba(189,140,247,.24);--lr-control:#292638;--lr-sidebar:clamp(320px,28vw,440px);--lr-chat:520px;--lr-chat-gutter:24px;--lr-brand-slot:160px;--lr-inset:clamp(24px,4vw,68px);--lr-browser:390px;--lr-text:16px;--lr-pill:999px;--lr-20:20px;--lr-40:40px;--lr-header:96px;
+ --lr-red:#fc6465;--lr-yellow:#f7c64a;--lr-green:#78d853;--lr-page-wash:rgba(148,104,209,.16);--lr-ground-shade:rgba(16,16,27,0);
+ --lc-home-width:var(--lr-sidebar);--lc-card:20px;--lc-dialog:24px;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--lr-header) minmax(0,1fr);background:radial-gradient(ellipse at 12% 0%,var(--lr-page-wash),transparent 38%),radial-gradient(ellipse at 92% 73%,var(--lr-page-wash),transparent 42%),var(--aw-bg);
+}
+.lella-app.aw-client .lc-content {grid-column:1;grid-row:2;z-index:1}
+.lella-app.aw-client .lr-wave {display:block;position:absolute;width:55vw;height:19vw;right:0;bottom:var(--lr-header);opacity:.8;z-index:0;pointer-events:none}
+.lella-app.aw-client .lc-header {grid-column:1;grid-row:1;position:relative;border:0;background:transparent;padding:var(--lr-20) var(--lc-8);justify-content:flex-end;z-index:31}
+.lella-app.aw-client .lc-navigation {display:block;position:absolute;top:var(--lr-20);left:var(--lr-inset);width:auto;height:auto;min-height:0;z-index:35;border:0;background:transparent;padding:0;grid-row:auto}
+.lella-app.aw-client .lc-brand {display:flex;align-items:center;gap:var(--lc-3);padding:0;margin:0;height:var(--lc-12);font-size:var(--lc-hero);cursor:pointer;list-style:none}
+.lella-app.aw-client .lc-brand::-webkit-details-marker{display:none}
+.lella-app.aw-client .lc-brand .portal-mark {width:var(--lr-40);height:var(--lr-40)}
+.lella-app.aw-client .lc-brand .portal-wordmark-text {display:block}
+.lella-app.aw-client .lr-navigation-popover {position:absolute;top:calc(100% + var(--lc-3));left:0;width:240px;padding:var(--lc-3);border:1px solid var(--lr-rim);border-radius:var(--lc-card);background:var(--aw-bg);box-shadow:var(--lr-shadow)}
+.lella-app.aw-client .lc-navigation:not([open]) .lr-navigation-popover {display:none}
+.lella-app.aw-client .lc-navigation nav :is(a,button),.lella-app.aw-client .lc-nav-footer button {width:100%;display:flex;justify-content:flex-start;gap:var(--lc-3);color:var(--aw-text)}
+.lella-app.aw-client .lc-navigation :is(nav a span,nav button span,.lc-nav-footer span) {display:inline}
+.lella-app.aw-client .lc-nav-footer {padding-top:var(--lc-2);border-top:1px solid var(--aw-line);margin-top:var(--lc-2)}
+.lella-app.aw-client .lc-collapse {display:none}
+.lella-app.aw-client .lr-workspace-segments {position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:var(--lc-1);gap:var(--lc-1);border:1px solid var(--lr-rim);border-radius:var(--lr-pill);background:var(--lr-glass);box-shadow:var(--lr-shadow)}
+.lella-app.aw-client .lr-workspace-segments button {display:flex;align-items:center;justify-content:center;gap:var(--lc-3);border:0;border-radius:var(--lr-pill);min-width:148px;padding:var(--lc-2) var(--lr-20);font-size:var(--lc-reading);font-weight:500;background:transparent;color:var(--aw-text)}
+.lella-app.aw-client .lr-workspace-segments button[aria-pressed=true] {background:var(--lr-selected);box-shadow:inset 0 1px 3px var(--lr-highlight),var(--lr-glow)}
+.lella-app.aw-client .lc-header-actions {gap:var(--lr-20)}
+.lella-app.aw-client .lc-header-actions>button {width:var(--lc-12);height:var(--lc-12);padding:var(--lc-3);display:grid;place-items:center;border-radius:50%;background:var(--lr-glass);color:var(--aw-text);border:1px solid var(--aw-line)}
+.lella-app.aw-client .lc-header-actions>.lc-account {background:var(--lr-selected);border-color:var(--lr-rim)}
+.lella-app.aw-client aside.lc-contextual-home {padding:var(--lc-16) var(--lc-6) var(--lc-8);background:transparent;border-right:1px solid var(--aw-line);gap:var(--lc-4)}
+.lella-app.aw-client .lc-contextual-home>.portal-dashboard-toolbar {position:absolute;top:var(--lc-2);right:var(--lc-6);opacity:0}
+.lella-app.aw-client .lc-contextual-home:is(:hover,:focus-within)>.portal-dashboard-toolbar {opacity:1}
+.lella-app.aw-client .lc-contextual-home .portal-dashboard-toolbar button span{font-size:var(--lc-sm)}
+.lella-app.aw-client .lc-contextual-home :is(.portal-card,.hp-card) {background:var(--lr-glass);border:1px solid var(--aw-line);border-top-color:var(--lr-rim);border-radius:var(--lc-card);box-shadow:var(--lr-shadow);padding:var(--lr-20);overflow:hidden}
+.lella-app.aw-client .lc-contextual-home .portal-welcome {position:relative;padding:0;min-height:150px;display:flex;flex-direction:column;align-items:stretch}
+.lella-app.aw-client .lc-contextual-home .portal-welcome .portal-art {display:block;position:relative;order:0;width:100%;height:80px;margin:0;border-radius:0;overflow:hidden;flex-shrink:0}
+.lella-app.aw-client .lc-contextual-home .portal-welcome .portal-art img {position:absolute;width:408.62%;height:auto;left:-29.064%;top:-140%;max-width:none}
+.lella-app.aw-client .lc-contextual-home .portal-welcome>div:last-child {padding:0 var(--lr-20) var(--lc-4);width:100%}
+.lella-app.aw-client .lc-contextual-home .portal-welcome small {display:none}
+.lella-app.aw-client .lc-contextual-home .portal-welcome h1 {font:600 var(--lc-title)/1.3 'Inter Variable',sans-serif;margin:var(--lc-1) 0}
+.lella-app.aw-client .lc-contextual-home .portal-welcome p {margin:0;font-size:var(--lc-reading);color:var(--aw-muted)}
+.lella-app.aw-client .lc-contextual-home .portal-edit {position:absolute;top:var(--lc-1);right:var(--lc-1);z-index:2;width:var(--lc-hit);height:var(--lc-hit);min-height:var(--lc-hit);padding:var(--lc-3);border:0;background:transparent}
+.lella-app.aw-client .lc-contextual-home .portal-card header {display:flex;align-items:center;flex-wrap:nowrap;gap:var(--lc-3);margin:0 0 var(--lc-4)}
+.lella-app.aw-client .lc-contextual-home .portal-card h2 {font-size:var(--lc-reading);font-weight:500}
+.lella-app.aw-client .lc-contextual-home .portal-card header>span {font-size:var(--lc-xs)}
+.lella-app.aw-client .lc-contextual-home .portal-today>button {min-height:var(--lc-hit);padding:var(--lc-1) 0;border:0;background:transparent;font-size:var(--lc-sm);gap:var(--lc-2)}
+.lella-app.aw-client .portal-running header>svg {color:var(--aw-accent)}
+.lella-app.aw-client .lc-contextual-home .portal-running p {font-size:var(--lc-sm);margin:0 0 0 var(--lc-8)}
+.lella-app.aw-client .portal-progress {margin-left:var(--lc-8);height:var(--lc-2);background:var(--aw-raised);border-radius:var(--lr-pill);overflow:hidden}
+.lella-app.aw-client .portal-progress span {background:var(--lr-selected);border-radius:var(--lr-pill)}
+.lella-app.aw-client .lc-thread {width:100%;max-width:calc(var(--lr-chat) + 2 * var(--lr-chat-gutter))}
+.lella-app.aw-client .lc-thread-heading:has(>span:only-child) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;min-height:0}
+.lella-app.aw-client .aw-chat {padding:0 var(--lr-chat-gutter) var(--lc-8)}
+.lella-app.aw-client .aw-conversation {padding:0 var(--lc-2) var(--lc-8) 0;scrollbar-color:var(--aw-line) transparent}
+.lella-app.aw-client .aw-user-message {margin:var(--lr-20) var(--lr-40) var(--lr-40) 0}
+.lella-app.aw-client .aw-user-message p {width:fit-content;max-width:min(70%,480px);background:var(--lr-glass);border:1px solid var(--lr-rim);border-radius:var(--lc-card);box-shadow:var(--lr-shadow),var(--lr-glow);padding:var(--lc-2) var(--lr-20);font-size:var(--lr-text);line-height:1.5}
+.lella-app.aw-client .aw-assistant {grid-template-columns:var(--lr-40) minmax(0,1fr);gap:var(--lc-6);margin:var(--lr-20) 0}
+.lella-app.aw-client .aw-assistant>.portal-mark {width:var(--lr-40);height:var(--lr-40)}
+.lella-app.aw-client .aw-assistant>div>strong {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.lella-app.aw-client .aw-assistant :is(.aw-result-bubble),.lella-app.aw-client .aw-assistant>div>p,.lella-app.aw-client .aw-assistant>div>div>p {font-size:var(--lr-text);line-height:1.5;max-width:65ch}
+.lella-app.aw-client .aw-composer {border:1px solid var(--lr-rim);border-radius:var(--lr-pill);min-height:var(--lc-16);background:var(--lr-glass);box-shadow:var(--lr-shadow);padding:var(--lc-2) var(--lc-3);gap:var(--lc-3);align-items:center}
+.lella-app.aw-client .aw-composer textarea {font-size:var(--lr-text);padding:var(--lc-2) var(--lc-1);min-height:var(--lc-hit)}
+.lella-app.aw-client .aw-composer button[type=submit] {background:var(--lr-selected);color:var(--aw-text);box-shadow:inset 0 1px 2px var(--lr-highlight);border:1px solid var(--lr-rim)}
+.lella-app.aw-client .aw-composer button[type=submit]:disabled {opacity:.6}
+.lella-app.aw-client .aw-composer>button:first-child {border-radius:50%;background:var(--lr-glass);border:0}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session {width:calc(100% - var(--lc-16));max-width:var(--lr-browser);margin:var(--lr-20) 0 var(--lr-20) var(--lc-16);background:var(--lr-glass);border:1px solid var(--lr-rim);border-radius:var(--lc-card);box-shadow:var(--lr-shadow),var(--lr-glow);overflow:hidden}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-toolbar {position:relative;padding:var(--lc-1) var(--lc-2);min-height:var(--lc-hit);gap:var(--lc-1);background:var(--lr-glass);border:0}
+.lella-app .lr-browser-lights {display:flex;gap:var(--lc-2);padding:0 var(--lc-2);flex-shrink:0}
+.lella-app .lr-browser-lights i {width:var(--lc-3);height:var(--lc-3);border-radius:50%;background:var(--lr-red);box-shadow:inset 0 1px 1px var(--lr-highlight)}
+.lella-app .lr-browser-lights i:nth-child(2){background:var(--lr-yellow)}
+.lella-app .lr-browser-lights i:nth-child(3){background:var(--lr-green)}
+.lella-app.aw-client .lc-browser-globe {display:none}
+.lella-app.aw-client .lc-browser-identity {text-align:center;gap:0}
+.lella-app.aw-client .lc-browser-destination {font-size:var(--lc-xs);font-weight:500}
+.lella-app.aw-client .lc-browser-status {font-size:var(--lc-xs)}
+.lella-app.aw-client .lc-browser-identity:has(.lc-browser-destination) .lc-browser-status {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session>.aw-browser-square {aspect-ratio:2/1;max-height:none;height:auto;background:var(--aw-bg)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-footer {padding:var(--lc-1) var(--lc-2);gap:var(--lc-1);background:transparent;border-color:var(--aw-line)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-footer .aw-result-action {font-size:var(--lc-xs);padding:var(--lc-1) var(--lc-2);min-height:var(--lc-hit);border:0;background:transparent;color:var(--aw-muted)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-footer .aw-browser-continue {background:var(--lr-selected);color:var(--aw-text)}
+.lella-app.aw-client .lc-browser-expanded {background:var(--aw-bg);border-color:var(--lr-rim)}
+.lella-app.aw-client :is(.aw-result-card,.lella-secure,.lr-navigation-popover) {background:var(--lr-glass),var(--aw-bg);box-shadow:var(--lr-shadow);border-color:var(--aw-line)}
+.lella-app.aw-client .lella-secure {max-width:var(--lr-browser);margin-left:var(--lc-16)}
+.lella-app.aw-client .lc-option-list {background:var(--lr-glass);border:1px solid var(--aw-line);border-radius:var(--lc-card)}
+.lella-app.aw-client[data-theme=light] {--aw-bg:#f5f6fa;--aw-panel:#fff;--aw-raised:#eaeaf0;--aw-text:#20202a;--aw-muted:#5c596a;--aw-accent:#6745af;--aw-line:#d8d6e1;--lr-rim:#c4b7d9;--lr-glass:linear-gradient(#fff,#f1edf8);--lr-selected:linear-gradient(#e7d6fb,#d1b6ef);--lr-page-wash:rgba(148,104,209,.08)}
+@media(max-width:1099px){
+ .lella-app.aw-client .lc-navigation {left:var(--lc-6)}
+ .lella-app.aw-client .aw-chat {padding:0 var(--lr-chat-gutter) var(--lc-8)}
+ .lella-app.aw-client dialog.lc-contextual-home {background:var(--aw-bg);padding:var(--lc-16) var(--lc-4) var(--lc-6)}
+ .lella-app.aw-client .lc-header-actions {gap:var(--lc-2)}
+ .lella-app.aw-client .lr-workspace-segments button {min-width:120px;padding-inline:var(--lc-3);font-size:var(--lc-body)}
+}
+@media(max-width:640px){
+ .lella-app.aw-client {--lr-header:128px;--lr-text:16px;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--lr-header) minmax(0,1fr) var(--lc-bottom)}
+ .lella-app.aw-client .lc-navigation {display:block;top:var(--lc-3);left:var(--lc-4)}
+ .lella-app.aw-client .lc-brand {font-size:var(--lc-page-title);gap:var(--lc-2)}
+ .lella-app.aw-client .lc-brand .portal-mark {width:var(--lc-8);height:var(--lc-8)}
+ .lella-app.aw-client .lc-header {padding:var(--lc-3) var(--lc-3);align-items:flex-start}
+ .lella-app.aw-client .lc-header-actions {gap:var(--lc-1)}
+ .lella-app.aw-client .lc-header-actions>button {width:var(--lc-hit);height:var(--lc-hit)}
+ .lella-app.aw-client .lr-workspace-segments {top:var(--lc-16);max-width:calc(100vw - var(--lc-8))}
+ .lella-app.aw-client .lr-workspace-segments button {min-width:128px;gap:var(--lc-2)}
+ .lella-app.aw-client .lc-mobile-navigation {grid-row:3;grid-column:1;background:var(--aw-bg);border-top:1px solid var(--aw-line)}
+ .lella-app.aw-client .aw-chat {padding:0 var(--lc-3) var(--lc-3)}
+ .lella-app.aw-client .aw-user-message {margin:var(--lc-3) 0 var(--lc-6)}
+ .lella-app.aw-client .aw-user-message p {max-width:90%;padding:var(--lc-3);font-size:var(--lc-reading)}
+ .lella-app.aw-client .aw-assistant {grid-template-columns:var(--lc-8) minmax(0,1fr);gap:var(--lc-3)}
+ .lella-app.aw-client .aw-assistant>.portal-mark {width:var(--lc-8);height:var(--lc-8)}
+ .lella-app.aw-client .aw-auto-browser.lc-browser-session {margin-left:0;width:100%;max-width:none}
+ .lella-app.aw-client .lella-secure {margin-left:0;width:100%}
+ .lella-app.aw-client .aw-composer {gap:0;padding:var(--lc-1);min-height:var(--lc-12)}
+ .lella-app.aw-client .aw-composer textarea {font-size:var(--lc-reading);padding-inline:var(--lc-1)}
+ .lella-app.aw-client .lr-wave {width:100vw;height:35vw;bottom:var(--lr-header)}
+}
+@media(prefers-reduced-motion:reduce){.lella-app.aw-client :is(.lr-workspace-segments,.lr-wave,.lc-navigation,.lc-browser-session,.aw-composer),.lella-app.aw-client :is(.lr-workspace-segments,.lc-browser-session) * {animation:none;transition:none;scroll-behavior:auto}}
+
+/* Compact chrome and recovery disclosure keep attention on the actual page. */
+.lella-app.aw-client .lr-recovery:not([open]) {padding:0 var(--lc-4);border:0;background:transparent;box-shadow:none;margin:0;min-height:0;color:var(--aw-muted)}
+.lella-app.aw-client .lr-recovery>summary {font-size:var(--lc-xs);min-height:var(--lc-hit);display:flex;align-items:center;cursor:pointer}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session>.aw-browser-square {min-height:0;flex:none;height:auto;aspect-ratio:2/1;position:relative;contain:size}
+.lella-app.aw-client .lr-preview-open {position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;cursor:zoom-in;box-shadow:none}
+.lella-app.aw-client .lr-preview-open:focus-visible {outline-offset:-4px}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-toolbar {min-height:var(--lc-12);height:var(--lc-12);padding:0 var(--lc-2)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-tools .aw-icon {border-radius:50%;background:var(--lr-glass);color:var(--aw-text)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-identity:has(.lc-browser-destination) .lc-browser-status {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+
+.lella-app.aw-client .aw-result-schedule {max-width:406px;padding:var(--lc-2);border-radius:var(--lc-card)}
+.lella-app.aw-client .aw-result-schedule>.lr-heading {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0;padding:0}
+.lella-app.aw-client .lr-schedule {margin:0;padding:0;gap:0}
+.lella-app.aw-client .lr-schedule>li {display:block;position:relative;border:0;padding:0;border-radius:var(--lc-radius);background:transparent}
+.lella-app.aw-client .lr-schedule>li.lr-selected-option {background:var(--lr-selected)}
+.lella-app.aw-client .lr-schedule-row {display:flex;gap:var(--lc-3);align-items:center;min-height:var(--lc-hit);padding-left:var(--lc-2);padding-right:var(--lc-hit)}
+.lella-app.aw-client .lr-schedule-row>strong {font-size:var(--lc-reading);font-weight:400;flex:1}
+.lella-app.aw-client .lr-schedule-row>button {width:var(--lc-hit);height:var(--lc-hit);padding:var(--lc-3);border:0;background:transparent;box-shadow:none;color:var(--aw-muted)}
+.lella-app.aw-client .lr-schedule-row>button[aria-pressed=true] {color:var(--aw-text)}
+.lella-app.aw-client .lr-schedule-details>summary {position:absolute;right:0;top:0;width:var(--lc-hit);height:var(--lc-hit);display:grid;place-items:center;list-style:none;cursor:pointer;color:var(--aw-muted)}
+.lella-app.aw-client .lr-schedule-details>summary::-webkit-details-marker {display:none}
+.lella-app.aw-client .lr-schedule-details[open]>summary>svg {transform:rotate(180deg)}
+.lella-app.aw-client .lr-schedule-details>div {padding:var(--lc-2) var(--lc-4);font-size:var(--lc-sm)}
+
+/* Only the supplied artwork regions are displayed, never the screenshot's UI. */
+.lella-app.aw-client .lc-contextual-home .portal-welcome .lr-greeting-art {height:auto;aspect-ratio:317/80;mask-image:none}
+.lella-app.aw-client .lc-contextual-home .portal-welcome .lr-greeting-art img {width:527.445%;height:auto;left:-21.136%;top:-206.25%}
+.lella-app.aw-client .lr-wave {height:auto;aspect-ratio:772/170;bottom:var(--lr-header)}
+.lella-app.aw-client .lr-wave img {width:216.58%;height:auto;left:-116.58%;top:-382.353%}
+.lella-app.aw-client .lc-contextual-home .portal-edit {background:var(--lr-control);border-radius:50%}
+.lella-app.aw-client .aw-user-message p {max-width:min(70%,376px);border-color:var(--aw-accent)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-identity:has(.lc-browser-destination) .lc-browser-status {position:static;clip-path:none;height:auto;width:auto;font-size:10px;line-height:1.2;color:var(--aw-muted)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-status {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session>header.lc-browser-toolbar {height:var(--lc-12);min-height:var(--lc-12);padding:0 var(--lc-2)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session>.aw-browser-square>.aw-browser-canvas {height:100%;max-height:100%;display:flex;align-items:center}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session>.aw-browser-square>.aw-browser-canvas img {width:100%;height:100%;object-fit:contain}
+@media(min-width:1100px){
+ .lella-app.aw-client .lc-navigation {left:var(--lc-12)}
+
+ .lella-app.aw-client .lc-contextual-home .portal-today header {margin-bottom:var(--lc-2)}
+}
+@media(min-width:1100px) and (pointer:fine){
+ .lella-app.aw-client .lc-contextual-home .portal-today>button {min-height:var(--lc-8)}
+}
+
+/* Keep Home discoverable even when its contextual column is collapsed. */
+.lella-app.aw-client .lr-home-toggle {position:absolute;z-index:35;top:var(--lc-6);left:calc(var(--lr-inset) + var(--lr-brand-slot));display:grid;place-items:center;width:var(--lc-hit);height:var(--lc-hit);padding:0;border:1px solid var(--aw-line);border-radius:var(--lc-radius);color:var(--aw-muted);background:var(--lr-glass);transition:none}
+.lella-app.aw-client .lr-home-toggle[aria-expanded=true] {color:var(--aw-text)}
+@media(min-width:1100px){.lella-app.aw-client .lr-home-toggle{left:calc(var(--lc-12) + var(--lr-brand-slot))}}
+@media(max-width:640px){.lella-app.aw-client{--lr-chat-gutter:12px}.lella-app.aw-client .lr-home-toggle{display:none}}
+
+/* Compact fallback actions share the browser card's width and alignment. */
+.lella-app.aw-client .lella-secure[data-manual=true]{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lella-app.aw-client .lella-secure-recovery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lc-2);padding:var(--lc-3) 0}
+.lella-app.aw-client .lella-secure-recovery .aw-result-action{width:100%;min-width:0;min-height:var(--lc-hit);margin:0;padding:var(--lc-2) var(--lc-3);font-size:var(--lc-body);line-height:1.5;white-space:normal;border-radius:var(--lc-radius);transition:none}

@@ -1,0 +1,103 @@
+import {chromium} from 'playwright-core';import {NextRequest} from 'next/server.js';import {randomBytes} from 'node:crypto';import {mkdtempSync,mkdirSync,rmSync,readFileSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {moduleLoader} from './server-module-loader.mjs';
+const dir=mkdtempSync(path.join(tmpdir(),'lella-handoff-ui-'));process.env.LELLA_SECURE_DIRECTORY=dir;process.env.LELLA_BROWSER_PROVIDER='local';const load=moduleLoader(),sessions=load('lib/browser-session.ts'),{POST}=load('app/api/browser/route.ts');const owner=randomBytes(32).toString('hex'),key=sessions.targetSessionKey(owner,'example.com');let browser;mkdirSync('output/playwright',{recursive:true});
+try {
+ const {liveUrl}=await sessions.createBrowser(key,{owner,site:'example.com'}),session=sessions.browserSession(key);
+ session.taskId='test-card-task';session.awaitingLogin=true;session.awaitingPayment=true;
+ const remote=session.browser.contexts()[0].pages()[0];
+ await remote.route('https://example.com/**',r=>r.fulfill({contentType:'text/html',body:'<div><label>NUMERO CARTA</label><input placeholder="Inserisci"></div><div><label>SCADENZA (MM/AA)</label><input placeholder="MM/AA"></div><div><label>CVV/CVV2</label><input placeholder="Inserisci"></div>'}));
+ await remote.goto('https://example.com/payment');
+ browser=await chromium.launch({channel:'chrome',headless:true});
+ const context=await browser.newContext({viewport:{width:1440,height:1000}});
+ await context.addCookies([{name:'lella-browser',value:owner,domain:'127.0.0.1',path:'/'}]);
+ const page=await context.newPage();
+ let preparationFailed=false;
+ await page.route('**/api/browser',async route=>{
+  if(route.request().postDataJSON().action==='auth-prepare'&&!preparationFailed){preparationFailed=true;return route.fulfill({status:502,contentType:'application/json',body:JSON.stringify({error:'Modulo riservato: pagina in caricamento.'})});}
+  const response=await POST(new NextRequest(route.request().url(),{method:'POST',headers:{'Content-Type':'application/json',host:'127.0.0.1:3000',origin:'http://127.0.0.1:3000',cookie:'lella-browser='+owner},body:route.request().postData()}));
+  await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});
+ });
+ await page.route('**/api/chat/session',r=>r.fulfill({contentType:'application/json',body:'{}'}));
+ let resumed=false,mode='card';
+ await page.route('**/api/chat',route=>{
+  const request=route.request().postDataJSON();
+  for(const secret of ['4111111111111111','fixture-password','654321'])assert.ok(!JSON.stringify(request).includes(secret));
+  const resume=request.messages.at(-1).content.includes('Riprendi attività');resumed ||= resume;
+  const events=[...(!resume?[{type:'browser',liveUrl,actionRequired:true,manualRequired:true}]:[]),{type:'final',response:{sends:[{id:request.requestId+':0',type:'answer',answersTo:[request.requestId],text:resume?'Dati inseriti.':'Inserisci i dati nel modulo riservato.',cards:[]}]}}];
+  return route.fulfill({contentType:'application/x-ndjson',body:events.map(e=>JSON.stringify(e)).join('\n')+'\n'});
+ });
+ await page.goto((process.env.LELLA_TEST_URL||'http://127.0.0.1:3000')+'/app');
+ await page.getByRole('textbox',{name:'Messaggio a Lella'}).fill('Prepara il pagamento di prova');
+ await page.getByRole('button',{name:'Invia messaggio',exact:true}).click();
+ await page.getByRole('button',{name:'Rileva i campi del sito',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:/Email e password/}).count(),0);
+ await page.getByRole('button',{name:'Rileva i campi del sito',exact:true}).click();
+ const bubble=page.locator('.lella-secure').last();
+ await bubble.getByRole('button',{name:/Dati carta/}).waitFor();
+ await bubble.screenshot({path:'output/playwright/card-collapsed-desktop.png'});
+ await bubble.getByRole('button',{name:/Dati carta/}).click();
+ await bubble.getByLabel('Numero carta',{exact:true}).waitFor();
+ await page.addScriptTag({content:readFileSync('node_modules/axe-core/axe.min.js','utf8')});
+ const a11y=await page.evaluate(async()=>await window.axe.run('.lella-secure-dialog',{runOnly:{type:'tag',values:['wcag2a','wcag2aa']}}));
+ assert.deepEqual(a11y.violations.map(v=>v.id),[]);
+ await page.screenshot({path:'output/playwright/card-bubble-desktop.png'});
+ await page.setViewportSize({width:360,height:800});
+ const drawer=page.locator('dialog.hp-drawer[open]');await drawer.waitFor();await page.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});
+ await bubble.locator('dialog').waitFor();
+ await page.screenshot({path:'output/playwright/card-bubble-mobile.png'});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+ await bubble.getByLabel('Numero carta',{exact:true}).fill('4111111111111111');
+ await bubble.getByLabel('Scadenza',{exact:true}).fill('12/30');
+ await bubble.getByLabel('Codice di sicurezza',{exact:true}).fill('123');
+ assert.equal(await bubble.getByLabel('Numero carta',{exact:true}).getAttribute('type'),'text');
+ assert.equal(await bubble.getByLabel('Scadenza',{exact:true}).getAttribute('type'),'text');
+ assert.equal(await bubble.getByLabel('Codice di sicurezza',{exact:true}).getAttribute('type'),'password');
+ await bubble.getByRole('button',{name:'Mostra codice di sicurezza',exact:true}).click();
+ assert.equal(await bubble.getByLabel('Codice di sicurezza',{exact:true}).getAttribute('type'),'text');
+ await bubble.getByRole('button',{name:'Nascondi codice di sicurezza',exact:true}).click();
+ await bubble.getByRole('button',{name:'Inserisci nel pagamento',exact:true}).click();
+ await page.getByText('Dati inseriti.',{exact:true}).waitFor();
+ assert.equal(await remote.locator('input').nth(0).inputValue(),'4111111111111111');
+ assert.equal(await remote.locator('input').nth(1).inputValue(),'12/30');
+ assert.equal(await remote.locator('input').nth(2).inputValue(),'123');
+ assert.equal(resumed,true);
+ assert.ok(!(await page.locator('.aw-conversation').innerText()).includes('4111111111111111'));
+ await page.setViewportSize({width:1440,height:1000});
+ for(mode of ['login','otp']){
+  session.awaitingLogin=true;session.awaitingPayment=false;
+  await remote.setContent(mode==='login'?'<form onsubmit="event.preventDefault();document.body.dataset.submitted=1"><input type="email" autocomplete="username"><input type="password"><button>Accedi</button></form>':'<form onsubmit="event.preventDefault();document.body.dataset.submitted=1"><input autocomplete="one-time-code"><button>Verifica</button></form>');
+  await page.reload();
+  if(await page.locator('dialog.hp-drawer[open]').count())await page.keyboard.press('Escape');
+  await page.getByRole('textbox',{name:'Messaggio a Lella'}).fill('Apri il modulo '+mode);
+  await page.getByRole('button',{name:'Invia messaggio',exact:true}).click();
+  const auth=page.locator('.lella-secure').last();
+  await auth.getByRole('button',{name:mode==='login'?/Email e password/:/Codice di verifica/}).click();
+  await auth.locator('form').waitFor();
+  await auth.locator('dialog').screenshot({path:`output/playwright/${mode}-expanded-desktop.png`});
+  await page.setViewportSize({width:360,height:800});
+  if(await page.locator('dialog.hp-drawer[open]').count())await page.keyboard.press('Escape');
+  await auth.locator('dialog').screenshot({path:`output/playwright/${mode}-expanded-mobile.png`});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  if(mode==='login'){
+   await auth.getByLabel('Email o nome utente',{exact:true}).fill('test@example.com');
+   await auth.getByLabel('Password',{exact:true}).fill('fixture-password');
+  }else await auth.getByRole('textbox',{name:'Codice di verifica',exact:true}).fill('654321');
+  if(mode==='login'){
+   await auth.getByRole('button',{name:'Mostra password',exact:true}).click();
+   assert.equal(await auth.getByLabel('Password',{exact:true}).getAttribute('type'),'text');
+   await page.keyboard.press('Escape');
+   assert.equal(await auth.locator('input').count(),0);
+   assert.equal(await auth.locator('.lella-secure-trigger').evaluate(e=>document.activeElement===e),true);
+   await auth.getByRole('button',{name:/Email e password/}).click();
+   assert.equal(await auth.getByLabel('Password',{exact:true}).inputValue(),'');
+   await auth.getByLabel('Email o nome utente',{exact:true}).fill('test@example.com');
+   await auth.getByLabel('Password',{exact:true}).fill('fixture-password');
+  }else assert.equal(await auth.getByRole('textbox',{name:'Codice di verifica',exact:true}).getAttribute('type'),'text');
+  await auth.getByRole('button',{name:mode==='login'?'Accedi':'Verifica',exact:true}).click();
+  await page.getByText('Dati inseriti.',{exact:true}).last().waitFor();
+  await remote.waitForFunction(()=>document.body.dataset.submitted==='1');
+  assert.equal(await remote.locator('body').getAttribute('data-submitted'),'1');
+  await page.setViewportSize({width:1440,height:1000});
+  assert.ok(!(await page.locator('.aw-conversation').innerText()).includes(mode==='login'?'fixture-password':'654321'));
+ }
+ console.log('PASS automatic card/login/OTP bubbles despite manual hint, secure API fill and same-task resume; no secrets in chat/model requests.');
+}finally{await browser?.close();await sessions.closeBrowser(owner);rmSync(dir,{recursive:true,force:true});}

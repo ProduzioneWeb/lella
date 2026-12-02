@@ -1,0 +1,95 @@
+/* Refinement of the pinned visual world. All new values derive from DESIGN.md. */
+html:not([data-reference="true"]) .master-shell {
+  --text:var(--design-ink);--muted:var(--design-muted);
+  font-size:var(--type-body);line-height:1.6;
+}
+html:not([data-reference="true"]) .master-shell .night-surface {--text:var(--design-night-ink);--muted:var(--design-night-muted);}
+html:not([data-reference="true"]) .master-shell :is(.problem-section,.task-band,.reference-demo-intro,.marketing-worlds,.watch-layout,.feature-section,.marketing-memory,.marketing-trust,.passport-section) {min-height:var(--section-height);padding-block:var(--section-pad);}
+html:not([data-reference="true"]) .master-shell :is(.four-steps,.standalone-faq) {min-height:0;padding-block:var(--section-pad);}
+html:not([data-reference="true"]) .master-shell :is(.marketing-heading h2,.task-layout .marketing-heading h2,.reference-demo .marketing-heading h2,.passport-heading h2) {font-size:var(--type-section);line-height:1.12;letter-spacing:-.035em;text-wrap:balance;margin-block:var(--space-4) var(--space-6);}
+html:not([data-reference="true"]) .master-shell :is(.marketing-heading>p,.task-layout .marketing-heading p,.reference-demo .marketing-heading>p,.watch-layout .marketing-heading p,.feature-section .marketing-heading p,.marketing-memory .marketing-heading p,.marketing-trust .marketing-heading p,.passport-heading p) {font-size:var(--type-lead);line-height:1.6;max-width:48ch;margin-block:var(--space-4) var(--space-6);}
+html:not([data-reference="true"]) .master-shell :is(.pill-link,.watch-layout .pill-link,.marketing-memory .pill-link,.passport-demo-link) {font-size:var(--type-ui);min-height:var(--space-12);padding:var(--space-3) var(--space-6);border-radius:var(--radius-pill);line-height:1.5;}
+html:not([data-reference="true"]) .master-shell :is(.overline,.task-layout .overline,.passport-eyebrow) {font-size:var(--type-caption);letter-spacing:.04em;line-height:1.5;}
+html:not([data-reference="true"]) .master-shell :is(.marketing-heading>small,.task-layout .marketing-heading small,.demo-concept-note,.hero-availability) {font-size:var(--type-caption);line-height:1.5;}
+html:not([data-reference="true"]) .master-shell .main-navigation a {font-size:var(--type-caption);padding-block:var(--space-3);}
+html:not([data-reference="true"]) .master-shell .task-layout {grid-template-columns:minmax(0,.8fr) minmax(0,1.8fr);gap:var(--space-12);}
+html:not([data-reference="true"]) .master-shell .task-track {grid-auto-columns:var(--card-width);gap:var(--space-4);padding:var(--space-2);scroll-padding-inline:var(--space-2);}
+html:not([data-reference="true"]) .master-shell .task-card {flex:0 0 var(--card-width);min-height:var(--card-height);padding:var(--space-6) var(--space-4) var(--space-4);border-radius:var(--radius-panel);background:var(--design-night-panel);border-color:var(--design-night-line);}
+html:not([data-reference="true"]) .master-shell .task-icon {width:var(--space-8);height:var(--space-8);margin-bottom:var(--space-6);filter:none;}
+html:not([data-reference="true"]) .master-shell .task-card h3 {font-size:var(--type-card);line-height:1.25;min-height:var(--space-12);margin-bottom:var(--space-3);}
+html:not([data-reference="true"]) .master-shell .task-card>p {font-size:var(--type-ui);line-height:1.5;min-height:var(--space-16);color:var(--design-night-muted);}
+html:not([data-reference="true"]) .master-shell .task-preview {height:var(--preview-height);min-height:var(--preview-height);border-radius:var(--radius-ui);}
+html:not([data-reference="true"]) .master-shell .task-preview strong {font-size:var(--type-ui);line-height:1.4;}
+html:not([data-reference="true"]) .master-shell .task-preview :is(small,span) {font-size:var(--type-caption);line-height:1.5;}
+html:not([data-reference="true"]) .master-shell .task-audience {margin:0 0 var(--space-6);padding:var(--space-1);border-color:var(--design-night-line);}
+html:not([data-reference="true"]) .master-shell .task-audience button {font-size:var(--type-ui);min-height:var(--space-12);}
+html:not([data-reference="true"]) .master-shell .task-controls {margin-top:var(--space-6);}
+html:not([data-reference="true"]) .master-shell .task-controls button {width:var(--space-12);height:var(--space-12);}
+html:not([data-reference="true"]) .master-shell :is(.task-card,.feature-grid,.security-grid) .card-action-mark {opacity:1;right:var(--space-2);bottom:var(--space-2);width:var(--space-8);height:var(--space-8);background:var(--design-tint);color:var(--design-ink);}
+html:not([data-reference="true"]) .master-shell .steps-grid {gap:var(--space-8);margin-top:var(--space-12);}
+html:not([data-reference="true"]) .master-shell .steps-grid h3 {font-size:var(--type-card);line-height:1.3;}
+html:not([data-reference="true"]) .master-shell .steps-grid p {font-size:var(--type-body);line-height:1.6;}
+html:not([data-reference="true"]) .master-shell .world-columns article {border-radius:var(--radius-card);background:var(--design-surface);box-shadow:var(--shadow-lift);}
+html:not([data-reference="true"]) .master-shell .world-card-copy {padding:var(--space-8) var(--space-6) var(--space-16);}
+html:not([data-reference="true"]) .master-shell .world-columns :is(p,li) {font-size:var(--type-ui);line-height:1.6;}
+html:not([data-reference="true"]) .master-shell .world-columns li {padding-block:var(--space-2);}
+html:not([data-reference="true"]) .master-shell .world-columns h3 {font-size:var(--type-world);line-height:1.15;letter-spacing:-.035em;}
+html:not([data-reference="true"]) .master-shell .feature-grid article {padding:var(--space-6);border-radius:var(--radius-panel);background:var(--design-surface);gap:var(--space-4);}
+html:not([data-reference="true"]) .master-shell :is(.feature-grid h3,.security-grid h3) {font-size:var(--type-body);line-height:1.4;}
+html:not([data-reference="true"]) .master-shell :is(.feature-grid p,.security-grid p) {font-size:var(--type-ui);line-height:1.6;}
+html:not([data-reference="true"]) .master-shell .security-grid article {padding:var(--space-6) var(--space-4) var(--space-12);}
+html:not([data-reference="true"]) .master-shell .faq-item button {font-size:var(--type-body);line-height:1.5;min-height:var(--space-16);padding:var(--space-4);gap:var(--space-4);}
+html:not([data-reference="true"]) .master-shell .faq-item p {font-size:var(--type-body);line-height:1.6;padding:var(--space-4);}
+html:not([data-reference="true"]) .master-shell .faq-item {border-radius:var(--radius-panel);background:var(--design-surface);}
+html:not([data-reference="true"]) .master-shell :is(.passport-request p,.passport-answer p,.passport-checklist,.passport-form-step,.passport-confirmation p) {font-size:var(--type-ui);line-height:1.6;}
+html:not([data-reference="true"]) .master-shell :is(.passport-chat-update,.passport-disclaimer,.passport-confirmation small) {font-size:var(--type-caption);line-height:1.6;}
+html:not([data-reference="true"]) .master-shell :is(.passport-form select,.passport-confirm) {min-height:var(--space-12);font-size:var(--type-caption);}
+html:not([data-reference="true"]) .master-shell .passport-stage {box-shadow:var(--shadow-lift);border-radius:var(--radius-card);}
+html:not([data-reference="true"]) .master-shell .passport-confirmation {border-radius:var(--radius-panel);box-shadow:var(--shadow-lift);}
+html:not([data-reference="true"]) .master-shell :is(a,button,input,select):focus-visible {outline:2px solid var(--design-accent);outline-offset:var(--space-1);}
+html:not([data-reference="true"]) .master-shell .night-surface :is(a,button,input,select):focus-visible {outline-color:var(--design-night-accent);}
+.master-shell ::selection {background:var(--design-tint);color:var(--design-ink);}
+.master-shell :is(input,textarea) {caret-color:var(--design-accent);}
+.master-shell .task-track {scrollbar-color:var(--design-night-line) var(--design-night);}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html:not([data-reference="true"]) .master-shell :is(.pill-link,.header-cta,.passport-demo-link,.task-controls button) {transition:transform var(--duration-press) var(--ease-out);}
+  html:not([data-reference="true"]) .master-shell :is(.pill-link,.header-cta,.passport-demo-link,.task-controls button):hover:not(:disabled) {transform:translateY(var(--hover-lift));}
+  html:not([data-reference="true"]) .master-shell :is(.pill-link,.header-cta,.passport-demo-link,.task-controls button):active:not(:focus-visible):not(:disabled) {transform:scale(var(--press-scale));}
+}
+@media(max-width:1100px) {
+  html:not([data-reference="true"]) .master-shell .task-layout {grid-template-columns:1fr;gap:var(--space-8);}
+  html:not([data-reference="true"]) .master-shell .task-layout .marketing-heading {max-width:var(--heading-width);}
+}
+@media(max-width:600px) {
+  html:not([data-reference="true"]) .master-shell :is(.problem-section,.task-band,.reference-demo-intro,.marketing-worlds,.watch-layout,.feature-section,.marketing-memory,.marketing-trust,.passport-section) {min-height:0;padding-block:var(--space-16);}
+  html:not([data-reference="true"]) .master-shell .content-width {padding-inline:var(--space-6);}
+  html:not([data-reference="true"]) .master-shell :is(.marketing-heading>p,.task-layout .marketing-heading p,.reference-demo .marketing-heading>p,.watch-layout .marketing-heading p,.feature-section .marketing-heading p,.marketing-memory .marketing-heading p,.marketing-trust .marketing-heading p,.passport-heading p) {font-size:var(--type-body);}
+  html:not([data-reference="true"]) .master-shell .task-track {grid-auto-columns:var(--card-mobile-width);}
+  html:not([data-reference="true"]) .master-shell .task-card {flex-basis:var(--card-mobile-width);}
+  html:not([data-reference="true"]) .master-shell .task-audience {width:100%;}
+  html:not([data-reference="true"]) .master-shell .world-columns article {grid-template-columns:1fr;height:auto;min-height:0;}
+  html:not([data-reference="true"]) .master-shell .world-photo {height:var(--portrait-height);min-height:0;border-radius:var(--radius-card) var(--radius-card) 0 0;}
+  html:not([data-reference="true"]) .master-shell .world-portrait {object-position:center 36%;}
+  html:not([data-reference="true"]) .master-shell .world-card-copy {padding:var(--space-6) var(--space-6) var(--space-16);}
+  html:not([data-reference="true"]) .master-shell .world-columns h3 {font-size:var(--type-section);}
+  html:not([data-reference="true"]) .master-shell .world-columns :is(p,li) {font-size:var(--type-body);}
+  html:not([data-reference="true"]) .master-shell .steps-grid {grid-template-columns:1fr 1fr;gap:var(--space-8) var(--space-6);}
+  html:not([data-reference="true"]) .master-shell .steps-grid>div:after {display:none;}
+  html:not([data-reference="true"]) .master-shell .steps-grid h3 {font-size:var(--type-body);}
+  html:not([data-reference="true"]) .master-shell .steps-grid p {font-size:var(--type-ui);}
+  html:not([data-reference="true"]) .master-shell .feature-grid {grid-template-columns:1fr;}
+  html:not([data-reference="true"]) .master-shell .feature-grid p {font-size:var(--type-body);}
+  html:not([data-reference="true"]) .master-shell .passport-chat {padding:var(--space-6);}
+}
+
+html:not([data-reference="true"]) .master-shell .passport-browser-bar>div {color:var(--design-muted);}
+html:not([data-reference="true"]) .master-shell .world-columns li {gap:var(--space-3);}
+html:not([data-reference="true"]) .master-shell .world-columns li:before {flex:0 0 var(--space-6);width:var(--space-6);height:var(--space-6);display:grid;place-items:center;font-size:var(--type-ui);line-height:1;}
+@media(min-width:701px) and (max-width:1100px) {
+ html:not([data-reference="true"]) .master-shell .passport-stage {min-height:var(--passport-tablet-height);}
+}
+@media(max-width:600px) {
+ html:not([data-reference="true"]) .master-shell .world-columns h3 {font-size:var(--type-world);text-wrap:balance;}
+ html:not([data-reference="true"]) .master-shell .hero-copy>p {font-size:var(--type-body);line-height:1.6;}
+ html:not([data-reference="true"]) .master-shell .hero-email-cta {min-height:var(--space-12);}
+}

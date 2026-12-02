@@ -1,0 +1,10 @@
+:root {
+  --design-ground:#f1ebff;--design-surface:#faf7ff;--design-ink:#211936;--design-muted:#5c4b76;--design-accent:#7934ce;--design-tint:#e4d3fa;--design-line:#d6c3ed;
+  --design-night:#100c1e;--design-night-panel:#21192f;--design-night-ink:#f7f4ff;--design-night-muted:#d7cee9;--design-night-line:#594469;--design-night-accent:#d9adff;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-20:80px;--space-24:96px;
+  --type-section:clamp(32px,3.35vw,48px);--type-card:20px;--type-world:28px;--type-lead:18px;--type-body:16px;--type-ui:14px;--type-caption:12px;
+  --radius-ui:8px;--radius-panel:16px;--radius-card:24px;--radius-pill:999px;
+  --section-pad:clamp(64px,7vw,96px);--content-gutter:clamp(24px,5.55vw,80px);--section-height: max(620px,74svh);--passport-tablet-height:740px;--card-height:400px;--preview-height:176px;--portrait-height:280px;--heading-width:640px;--card-width:240px;--card-mobile-width:248px;
+  --shadow-lift:0 16px 48px rgba(49,24,80,.10);
+  --ease-out:cubic-bezier(.23,1,.32,1);--duration-press:160ms;--duration-feedback:200ms;--duration-reveal:500ms;--reveal-stagger:60ms;--reveal-distance:16px;--hover-lift:-2px;--press-scale:.98;
+}

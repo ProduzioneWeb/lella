@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {moduleLoader} from './server-module-loader.mjs';
+const {isProviderPreference,needsPersonalEntry}=moduleLoader()('lib/browser-personal-form.ts');
+const page=(labels)=>({frames:()=>[{locator:()=>({all:async()=>labels.map(label=>({isVisible:async()=>true,isEnabled:async()=>true,evaluate:async()=>({tag:'INPUT',type:'text',label,required:true,filled:false})}))})}]});
+test('doctor preferences do not trigger private identity collection',async()=>{const labels=['Inserisci Nome e Cognome del Medico – Prima Preferenza','Nome e Cognome del Medico – Seconda Preferenza','Nome e Cognome del Medico – Terza Preferenza'];assert.ok(labels.every(isProviderPreference));assert.equal(await needsPersonalEntry(page(labels)),false);});
+test('patient identity still requires secure entry alongside provider choices',async()=>{assert.equal(isProviderPreference('Nome e cognome del paziente'),false);assert.equal(await needsPersonalEntry(page(['Nome','Cognome','Nome del medico – Prima Preferenza'])),true);});

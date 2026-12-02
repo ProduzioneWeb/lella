@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {EventEmitter} from 'node:events';import {moduleLoader} from './server-module-loader.mjs';
+const {activeBrowserPage}=moduleLoader()('lib/browser-active-page.ts');
+function page(url){return Object.assign(new EventEmitter(),{url:()=>url,isClosed:()=>false});}
+test('task page stays pinned when an unrelated tab is added',()=>{const booking=page('https://test/booking'),pages=[booking],session={browser:{contexts:()=>[{pages:()=>pages}]}};assert.equal(activeBrowserPage(session),booking);pages.push(page('https://test/help'));assert.equal(activeBrowserPage(session),booking);const popup=page('https://test/next');pages.push(popup);booking.emit('popup',popup);assert.equal(activeBrowserPage(session),popup);});
+test('restored task URL wins over tab order',()=>{const booking=page('https://test/booking'),help=page('https://test/help');assert.equal(activeBrowserPage({activePageUrl:'https://test/booking',browser:{contexts:()=>[{pages:()=>[booking,help]}]}}),booking);});

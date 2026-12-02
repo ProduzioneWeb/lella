@@ -1,0 +1,12 @@
+[package]
+name = "lella-openhuman"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+openhuman-embed = { git = "https://github.com/tinyhumansai/openhuman", rev = "3a15d059ac9aafc633e5af4a831457c8bd51f3a6", default-features = false, features = ["inference", "secret-file"] }
+anyhow = "1"
+serde_json = "1"
+base64 = "0.22"
+tokio = { version = "1", features = ["rt-multi-thread", "io-util", "io-std", "time"] }

@@ -1,0 +1,6 @@
+**
+!deployment/
+!deployment/openbot/
+!deployment/openbot/desktop-start.sh
+!deployment/openbot/desktop.mjs
+!deployment/openbot/bridge.mjs

@@ -1,0 +1,16 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.route('**/api/chat',r=>{const b=r.request().postDataJSON();return r.fulfill({contentType:'application/json',body:JSON.stringify({type:'final',response:{sends:[{id:b.requestId+':0',type:'answer',answersTo:[b.requestId],text:'Questo messaggio resta nella tua conversazione.',cards:[]}]}})});});
+await page.goto('http://127.0.0.1:3000/app');
+assert.equal(await page.getByRole('button',{name:'Nuova chat',exact:true}).count(),0);
+await page.getByRole('textbox',{name:'Messaggio a Lella'}).fill('Ricorda il progetto di prova');await page.getByRole('textbox',{name:'Messaggio a Lella'}).press('Enter');await page.getByText('Questo messaggio resta nella tua conversazione.',{exact:true}).waitFor();
+await page.reload();await page.getByText('Questo messaggio resta nella tua conversazione.',{exact:true}).waitFor();
+await page.getByRole('button',{name:'Nuovo progetto',exact:true}).click();await page.getByRole('button',{name:'Rinomina',exact:true}).click();await page.getByRole('textbox',{name:'Nome del progetto'}).fill('Viaggio a Roma');await page.getByRole('button',{name:'Salva nome'}).click();
+assert.equal(await page.locator('.aw-chat:visible .aw-user-message').count(),0);
+await page.getByRole('button',{name:'Conversazione',exact:true}).click();assert.equal(await page.locator('.aw-chat:visible .aw-user-message').count(),1);
+await page.getByRole('button',{name:'Cerca in tutte le conversazioni'}).click();await page.getByRole('textbox',{name:'Cerca parole nelle conversazioni'}).fill('progetto di prova');await page.locator('.aw-search-hit').filter({hasText:'Ricorda il progetto di prova'}).click();
+await page.screenshot({path:'output/playwright/client-desktop.png',fullPage:true});
+await page.setViewportSize({width:360,height:800});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));await page.screenshot({path:'output/playwright/client-mobile.png',fullPage:true});
+await page.getByRole('button',{name:'Profilo e impostazioni'}).click();await page.getByRole('button',{name:'Preferenze di sistema'}).click();await page.getByRole('combobox').selectOption('light');await page.getByRole('button',{name:'Chiudi',exact:true}).click();await page.getByRole('button',{name:'Home',exact:true}).click();await page.screenshot({path:'output/playwright/client-home-light.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));assert.deepEqual(errors,[]);await browser.close();console.log('Persistence, project isolation, search, themes, mobile overflow: passed');

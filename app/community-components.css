@@ -1,0 +1,22 @@
+html:not([data-reference="true"]) .master-shell .community-segment {display:flex;position:relative;isolation:isolate;padding:var(--space-1);gap:0;border-radius:var(--radius-pill);overflow:visible;}
+html:not([data-reference="true"]) .master-shell .community-segment button {position:relative;z-index:1;flex:1;background:transparent;box-shadow:none;border:0;min-height:var(--space-12);color:var(--design-night-muted);}
+html:not([data-reference="true"]) .master-shell .community-segment button[aria-pressed=true] {background:transparent;box-shadow:none;color:var(--design-night-ink);}
+.community-segment .segment-indicator {position:absolute;inset:var(--space-1) auto var(--space-1) var(--space-1);width:calc((100% - var(--space-2))/2);background:var(--design-accent);border-radius:var(--radius-pill);transform:translateX(0);transition:transform var(--duration-feedback) var(--ease-out);pointer-events:none;}
+.community-segment[data-selected=business] .segment-indicator {transform:translateX(100%);}
+.community-segment[data-instant=true] .segment-indicator {transition:none;}
+html:not([data-reference="true"]) .master-shell .standalone-faq .faq-list {display:flex;flex-direction:column;gap:var(--space-2);}
+html:not([data-reference="true"]) .master-shell .standalone-faq .faq-item {background:transparent;border:0;border-bottom:1px solid var(--design-line);border-radius:0;}
+html:not([data-reference="true"]) .master-shell .standalone-faq .faq-item[data-open=true] {background:var(--design-surface);border-color:transparent;border-radius:var(--radius-panel);}
+html:not([data-reference="true"]) .master-shell .standalone-faq .faq-item button {width:100%;text-align:left;justify-content:space-between;color:var(--design-ink);padding:var(--space-6);}
+html:not([data-reference="true"]) .master-shell .standalone-faq .faq-item p {padding:0 var(--space-6) var(--space-6);margin:0;color:var(--design-muted);}
+.faq-toggle {position:relative;flex:0 0 var(--space-4);height:var(--space-4);}
+.faq-toggle span {position:absolute;top:50%;left:0;width:100%;height:2px;background:currentColor;}
+.faq-toggle span:last-child {transform:rotate(90deg);transition:transform var(--duration-feedback) var(--ease-out);}
+[data-open=true] .faq-toggle span:last-child {transform:rotate(0);}
+.faq-item:focus-within .faq-toggle span {transition:none;}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .master-shell .pill-link > svg {transition:transform var(--duration-feedback) var(--ease-out);}
+ .master-shell .pill-link:hover > svg {transform:translateX(var(--space-1));}
+}
+@media(prefers-reduced-motion:reduce) {.community-segment .segment-indicator,.faq-toggle span:last-child {transition:none;}}
+html:not([data-reference="true"]) .master-shell .standalone-faq .faq-item {width:100%;}

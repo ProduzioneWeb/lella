@@ -1,0 +1,40 @@
+{
+  "scope": "Italian national services, Lombardy and Milan",
+  "exhaustive": false,
+  "catalogs": [
+    {
+      "authority": "INPS",
+      "source": "https://www.inps.it/it/it/tutti-i-servizi.html",
+      "expected": 449,
+      "indexed": 449,
+      "enumeration": "count-reconciled",
+      "requirementsReviewed": 0,
+      "executionVerified": 0
+    },
+    {
+      "authority": "Other national authorities",
+      "enumeration": "pending"
+    },
+    {
+      "authority": "Regione Lombardia and competent health authorities",
+      "enumeration": "pending"
+    },
+    {
+      "authority": "Comune di Milano",
+      "enumeration": "pending; direct catalog fetch returned HTTP 403"
+    },
+    {
+      "authority": "Ministero Interno",
+      "indexed": 15,
+      "enumeration": "published page entries; full authority coverage unverified",
+      "requirementsReviewed": 0,
+      "executionVerified": 0
+    },
+    {
+      "authority": "Poste, SPID, ANPR and Agenzia Entrate additional guidance",
+      "indexed": 9,
+      "enumeration": "selected sources; not exhaustive",
+      "executionVerified": 0
+    }
+  ]
+}

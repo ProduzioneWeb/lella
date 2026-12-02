@@ -1,0 +1,46 @@
+/* Geometry from the user-selected Card Fan Carousel; content retains Lella's design tokens. */
+.capability-fan {
+ --fan-card-width:280px;--fan-card-height:420px;--fan-step:220px;--fan-drop:12px;--fan-angle:7deg;--fan-stage-height:540px;--fan-scrim:rgba(16,12,30,.62);
+}
+html:not([data-reference="true"]) .master-shell .capability-fan .task-layout,.master-shell .capability-fan .task-layout {display:block;}
+.master-shell .capability-fan .marketing-heading {max-width:none;display:grid;grid-template-columns:1fr 1fr;column-gap:var(--space-16);align-items:center;margin-bottom:var(--space-8);}
+.master-shell .capability-fan .marketing-heading .overline {grid-column:1;justify-self:start;}
+.master-shell .capability-fan .marketing-heading h2 {grid-column:1;grid-row:2 / 4;}
+.master-shell .capability-fan .marketing-heading p {grid-column:2;grid-row:2;}
+.master-shell .capability-fan .marketing-heading small {grid-column:2;grid-row:3;}
+html:not([data-reference="true"]) .master-shell .capability-fan .task-audience {margin-inline:auto;}
+.master-shell .capability-fan .task-gallery {min-width:0;}
+.master-shell .fan-stage {position:relative;height:var(--fan-stage-height);isolation:isolate;}
+.master-shell .fan-slot {position:absolute;top:var(--space-8);left:calc(50% - var(--fan-card-width)/2);width:var(--fan-card-width);height:var(--fan-card-height);transform:translateX(calc(var(--fan-offset)*var(--fan-step))) translateY(calc(var(--fan-depth)*var(--fan-depth)*var(--fan-drop))) rotate(calc(var(--fan-offset)*var(--fan-angle))) scale(var(--fan-scale));transform-origin:center center;transition:transform var(--duration-reveal) var(--ease-out),opacity var(--duration-feedback) var(--ease-out);}
+html:not([data-reference="true"]) .master-shell .capability-fan .task-card,.master-shell .capability-fan .task-card {height:100%;min-height:0;width:100%;padding:var(--space-6);border-radius:var(--radius-card);background:var(--design-night-panel);border:1px solid var(--design-night-line);box-shadow:var(--shadow-lift);overflow:hidden;}
+.master-shell .fan-slot[data-active="true"] .task-card {border-color:var(--design-night-accent);}
+html:not([data-reference="true"]) .master-shell .capability-fan .task-icon {margin-bottom:var(--space-4);}
+html:not([data-reference="true"]) .master-shell .capability-fan .task-card h3 {min-height:var(--space-12);margin-block:0 var(--space-3);}
+html:not([data-reference="true"]) .master-shell .capability-fan .task-card>p {min-height:var(--space-16);margin:0 0 var(--space-4);}
+html:not([data-reference="true"]) .master-shell .capability-fan .task-preview {margin-top:auto;min-height:var(--preview-height);height:var(--preview-height);}
+.master-shell .fan-select {position:absolute;inset:0;border:0;border-radius:var(--radius-card);background:transparent;cursor:pointer;}
+.master-shell .fan-controls {display:flex;align-items:center;justify-content:center;gap:var(--space-4);position:relative;z-index:20;}
+.master-shell .fan-arrow {width:var(--space-12);height:var(--space-12);border-radius:var(--radius-pill);border:1px solid var(--design-night-line);background:var(--design-night-panel);color:var(--design-night-ink);display:grid;place-items:center;cursor:pointer;}
+.master-shell .fan-dots {display:flex;align-items:center;}
+.master-shell .fan-dots button {width:var(--space-6);height:var(--space-8);display:grid;place-items:center;border:0;background:transparent;padding:0;cursor:pointer;}
+.master-shell .fan-dots span {width:var(--space-2);height:var(--space-2);border-radius:var(--radius-pill);background:var(--design-night-muted);opacity:.35;}
+.master-shell .fan-dots button[aria-pressed="true"] span {opacity:1;background:var(--design-night-accent);}
+.master-shell .fan-status {text-align:center;margin:var(--space-4) 0 0;color:var(--design-night-ink);font-size:var(--type-ui);}
+.master-shell .fan-status span {color:var(--design-night-muted);margin-left:var(--space-3);font-variant-numeric:tabular-nums;}
+.master-shell .task-gallery[data-instant="true"] .fan-slot {transition:none;}
+@media(hover:hover) and (pointer:fine) { .master-shell .fan-arrow:hover {background:var(--design-night-line);} .master-shell .fan-select:hover {outline:1px solid var(--design-night-accent);outline-offset:var(--space-1);} }
+@media(max-width:800px) {
+ .master-shell .capability-fan .marketing-heading {display:block;}
+ .master-shell .capability-fan .task-audience {margin-top:var(--space-8);}
+ .capability-fan {--fan-step:180px;}
+}
+@media(max-width:600px) {
+ .capability-fan {--fan-card-width:248px;--fan-step:160px;--fan-stage-height:520px;}
+ .master-shell .fan-controls {gap:var(--space-2);}
+ .master-shell .fan-dots button {width:var(--space-6);}
+ html:not([data-reference="true"]) .master-shell .capability-fan .task-card {padding:var(--space-4);}
+}
+@media(prefers-reduced-motion:reduce) {.master-shell .fan-slot {transition:none;}}
+
+.master-shell .task-band.capability-fan {background-image:linear-gradient(var(--fan-scrim),transparent),url('/images/master/ribbons.webp');}
+@media(max-width:600px) {.master-shell .fan-slot:is([data-depth="2"],[data-depth="3"],[data-depth="4"]) {visibility:hidden;pointer-events:none;}}

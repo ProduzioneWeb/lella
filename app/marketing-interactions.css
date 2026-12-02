@@ -1,0 +1,298 @@
+
+.interactive-card {
+  position: relative;
+}
+.card-hit-area {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: pointer;
+}
+.card-action-mark {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e5d1f8;
+  color: #42215e;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.interactive-card:hover>.card-hit-area,.card-hit-area:focus-visible {
+  outline: 2px solid #b88bea;
+  outline-offset: 3px;
+}
+.interactive-card:hover .card-action-mark,.card-hit-area:focus-visible .card-action-mark {
+  opacity: 1;
+}
+.hero-browser.interactive-card,.clutter-card.interactive-card {
+  position: absolute;
+}
+.hero-product>.hero-floating-cloud,.clutter-cloud,.demo-scene-cloud {
+  pointer-events: none;
+}
+.hero-chat .art-composer {
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+}
+.hero-chat .art-composer:hover {
+  background: #4a315955;
+}
+.world-columns article {
+  position: relative;
+}
+.world-card-copy>a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 18px;
+}
+.world-columns article:hover {
+  box-shadow: 0 12px 35px #8255ac26;
+}
+.world-card-copy>a:focus-visible:after {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.memory-conversation.interactive-card {
+  position: relative;
+}
+.memory-settings>.interactive-card {
+  position: relative;
+}
+.feature-grid>.interactive-card,.security-grid>.interactive-card {
+  position: relative;
+}
+.marketing-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px,calc(100vw - 32px));
+  max-height: 85svh;
+  overflow: auto;
+  padding: 0;
+  border: 1px solid #d6bce9;
+  border-radius: 18px;
+  background: #faf6ff;
+  color: #2d203c;
+  box-shadow: 0 25px 100px #0006;
+  text-align: left;
+  transform: none;
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+.marketing-dialog:not([open]) {
+  display: none;
+}
+.marketing-dialog::backdrop {
+  background: #0d091bc9;
+}
+.marketing-dialog-body {
+  padding: 32px;
+  position: relative;
+}
+.marketing-dialog .dialog-dismiss {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 7px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  color: #493059;
+  border-radius: 6px;
+}
+.marketing-dialog h2 {
+  font-size: 27px;
+  line-height: 1.2;
+  margin: 18px 0;
+  letter-spacing: -.03em;
+  color: #2d203c;
+}
+.marketing-dialog p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #64536f;
+}
+.marketing-dialog ul {
+  padding-left: 20px;
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.marketing-dialog small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6d5a7b;
+  margin-top: 22px;
+}
+.marketing-dialog fieldset {
+  border: 1px solid #ded0e9;
+  border-radius: 10px;
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+}
+.marketing-dialog legend {
+  font-size: 12px;
+  padding: 0 5px;
+}
+.marketing-dialog label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.marketing-dialog input {
+  accent-color: #7544b5;
+  width: 17px;
+  height: 17px;
+}
+.marketing-dialog-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.marketing-dialog-actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #7544b5;
+  border: 1px solid #7544b5;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.marketing-dialog-actions .secondary-action {
+  background: transparent;
+  color: #63378e;
+}
+.marketing-dialog .overline {
+  color: #7544b5;
+  background: #eadbf6;
+}
+.marketing-dialog button:focus-visible,.marketing-dialog input:focus-visible {
+  outline: 3px solid #aa6ddb;
+  outline-offset: 3px;
+}
+@media(prefers-reduced-motion:reduce) {
+  .card-action-mark {
+    transition: none;
+  }
+}
+.signup.signup-compact {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.signup-compact .signup-title {
+  display: none;
+}
+.signup-compact>.segment {
+  grid-row: 1;
+  grid-column: 1/-1;
+  max-width: 260px;
+  margin: 0;
+}
+.signup-compact>.segment button {
+  font-size: 10px;
+  padding: 7px 10px;
+  min-height: 30px;
+}
+.signup-compact>label[for="waitlist-email"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.signup-compact>#waitlist-email {
+  grid-row: 2;
+  grid-column: 1;
+  border-radius: 99px;
+  min-height: 44px;
+  margin: 0;
+  font-size: 12px;
+  background: #ffffff0a;
+}
+.signup-compact>.signup-submit {
+  grid-row: 2;
+  grid-column: 2;
+  border-radius: 99px;
+  font-size: 11px;
+  min-height: 44px;
+  padding: 10px 17px;
+  margin: 0;
+  background: linear-gradient(110deg,#e6c9ff,#c49aee);
+  color: #25113f;
+}
+.signup-compact>.consent {
+  grid-row: 3;
+  grid-column: 1/-1;
+  font-size: 10px;
+  margin: 0;
+}
+.signup-compact>div[aria-live] {
+  grid-column: 1/-1;
+}
+.signup-compact>.signup-note {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: 10px;
+  text-align: left;
+}
+.reference-closing .signup-note {
+  color: #c9badb;
+}
+@media(max-width:680px) {
+  .direction-shell .reference-closing .access-section {
+    padding: 30px 20px;
+  }
+  .direction-shell .reference-closing .access-copy>.closing-cloud {
+    position: static;
+    width: 130px;
+    margin-bottom: 15px;
+  }
+  .direction-shell .reference-closing .access-copy h2 {
+    font-size: 28px;
+  }
+  .signup.signup-compact {
+    grid-template-columns: 1fr;
+  }
+  .signup-compact>.signup-submit {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .signup-compact>.consent {
+    grid-row: 4;
+  }
+  .signup-compact>#waitlist-email {
+    grid-column: 1;
+  }
+  .signup-compact>.segment {
+    max-width: 100%;
+  }
+}
+

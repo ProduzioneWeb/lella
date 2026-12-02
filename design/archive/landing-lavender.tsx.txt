@@ -1,0 +1,224 @@
+"use client";
+import { useEffect, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Sun,
+  Moon,
+  Plus,
+  Check,
+} from "lucide-react";
+import Image from "next/image";
+import { Mascot } from "./mascot";
+import { ProductDemo } from "./product-demo";
+import { Waitlist } from "./waitlist";
+import { faqs } from "./faqs";
+import type { Audience } from "./demo-data";
+
+export function Landing({ registrationsOpen }: { registrationsOpen: boolean }) {
+  const [audience, setAudience] = useState<Audience>("personal");
+  const [dark, setDark] = useState(false);
+  const [faq, setFaq] = useState<number | null>(null);
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme !== "light");
+  }, []);
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.dataset.theme = next ? "dark" : "light";
+    try {
+      localStorage.setItem("lella-theme-v2", next ? "dark" : "light");
+    } catch {
+      /* Usable without browser storage. */
+    }
+  }
+  return (
+    <div className="site-shell">
+      <a className="skip-link" href="#main">
+        Vai al contenuto
+      </a>
+      <header className="site-header">
+        <a className="wordmark" href="#top" aria-label="Lella, inizio pagina">
+          lella<span>.</span>
+        </a>
+        <div
+          className="audience-switch"
+          role="group"
+          aria-label="Scegli il tuo spazio"
+        >
+          <button
+            aria-pressed={audience === "personal"}
+            onClick={() => setAudience("personal")}
+          >
+            Personal
+          </button>
+          <button
+            aria-pressed={audience === "business"}
+            onClick={() => setAudience("business")}
+          >
+            Business
+          </button>
+        </div>
+        <div className="site-header-actions">
+          <button
+            className="icon-button theme-button"
+            onClick={toggleTheme}
+            aria-label={dark ? "Passa al tema chiaro" : "Passa al tema scuro"}
+          >
+            <Sun className="sun-icon" size={17} />
+            <Moon className="moon-icon" size={17} />
+          </button>
+          <a className="header-cta" href="#waitlist">
+            <span>Accesso anticipato</span>
+            <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </header>
+      <main id="main">
+        <section className="marketing-hero content-width" id="top">
+          <div className="hero-copy">
+            <span className="overline">LELLA · IL TUO ASSISTENTE AI, IN SVILUPPO</span>
+            <h1>La tua vita.<br />Il tuo lavoro.<br /><span>Gestiti.</span></h1>
+            <p>Una conversazione per mettere in ordine ciò che hai da fare. Dalle piccole cose di ogni giorno ai progetti che contano.</p>
+            <div className="marketing-actions"><a className="marketing-primary" href="#waitlist">Accesso anticipato <ArrowUpRight size={16} /></a><a href="#demo-section">Scopri Lella <ArrowDown size={16} /></a></div>
+          </div>
+          <div className="hero-moment">
+            <span className="overline">MENO COSE DA TENERE A MENTE.</span>
+            <div className="hero-request">«Mi aiuti a organizzare la prossima settimana?»</div>
+            <div className="hero-response"><Mascot decorative /><p>Partiamo dagli impegni.<br /><span>Facciamo spazio anche a te.</span></p></div>
+            <div className="hero-agenda"><span>Lavoro</span><i /><span>La vita, fuori dal lavoro</span></div>
+            <small>Un esempio di conversazione con Lella.</small>
+          </div>
+        </section>
+        <nav className="marketing-nav content-width" aria-label="Esplora Lella"><a href="#come-funziona">Come funziona</a><a href="#per-chi">Personal e Business</a><a href="#memoria">Memoria</a><a href="#domande">Domande frequenti</a></nav>
+        <section className="marketing-worlds content-width" id="per-chi">
+          <div className="marketing-heading"><span className="overline">UNA LELLA, DUE MONDI</span><h2>Il quotidiano e i progetti.<br /><span>Ognuno con il suo spazio.</span></h2></div>
+          <div className="world-columns">
+            <article><span className="overline">LELLA PERSONAL</span><h3>Più spazio alla tua vita.</h3><p>Viaggi da organizzare, acquisti da confrontare, impegni da incastrare. Una mano per le cose che riempiono la giornata.</p><ul><li>Prepara il prossimo viaggio</li><li>Confronta prima di scegliere</li><li>Metti in ordine la settimana</li></ul><a href="#demo-section" onClick={() => setAudience("personal")}>Esplora Personal <ArrowUpRight size={16} /></a></article>
+            <article><span className="overline">LELLA BUSINESS</span><h3>Le tue idee. Una mano in più.</h3><p>Ricerche, confronti e documenti. Agenti specializzati pensati per alleggerire le attività ripetitive e dare spazio al tuo lavoro.</p><ul><li>Raccogli e confronta informazioni</li><li>Prepara proposte e documenti</li><li>Ritrova il contesto dei tuoi progetti</li></ul><a href="#demo-section" onClick={() => setAudience("business")}>Esplora Business <ArrowUpRight size={16} /></a></article>
+          </div>
+        </section>
+        <section className="marketing-demo" id="demo-section" aria-labelledby="demo-heading">
+          <div className="marketing-heading content-width"><span className="overline">BASTA UNA CONVERSAZIONE</span><h2 id="demo-heading">Dalla richiesta al prossimo passo.</h2><p>Prova quattro esempi: un viaggio, la settimana, un confronto tra fornitori o una proposta. Questa demo è illustrativa e non esegue azioni online.</p></div>
+        <div className="product-frame">
+          <ProductDemo audience={audience} onAudience={setAudience} />
+        </div>
+        <div className="product-caption">
+          <p>
+            {audience === "personal"
+              ? "Viaggi, impegni e quotidianità. Uno spazio pensato per te."
+              : "Ricerche, confronti e documenti. Uno spazio per il tuo lavoro."}
+          </p>
+          <a href="#come-funziona">
+            Come funziona <ArrowDown size={12} />
+          </a>
+        </div>
+        </section>
+        <section
+          className="how-section content-width"
+          id="come-funziona"
+          aria-label="Come funziona Lella"
+        >
+          <div>
+            <span>01</span>
+            <div>
+              <h2>Una richiesta in chat.</h2>
+              <p>Racconta cosa vuoi ottenere, con le tue parole.</p>
+            </div>
+          </div>
+          <div>
+            <span>02</span>
+            <div>
+              <h2>Il lavoro, visibile.</h2>
+              <p>Segui ricerche e confronti nel browser di Lella.</p>
+            </div>
+          </div>
+          <div>
+            <span>03</span>
+            <div>
+              <h2>La scelta resta tua.</h2>
+              <p>Conferma tu le azioni importanti prima di procedere.</p>
+            </div>
+          </div>
+        </section>
+        <section className="marketing-mobile content-width">
+          <div className="marketing-heading"><span className="overline">LO STESSO CONTESTO. OVUNQUE SEI.</span><h2>La conversazione<br /><span>continua con te.</span></h2><p>Dal desktop al telefono, il progetto è uno: ritrovare richieste, risultati e prossimi passi nello stesso spazio.</p><p>La tua chat al centro. Le attività collegate. Le conferme, sempre nelle tue mani.</p><small>Concept mobile · Funzionalità in sviluppo</small></div>
+          <div className="marketing-phones"><div className="marketing-phone phone-personal"><Image src="/images/lella-mobile-reference.png" width={1536} height={1024} sizes="1200px" alt="Concept mobile: conversazione e ricerca hotel con Lella." /></div><div className="marketing-phone phone-work"><Image src="/images/lella-mobile-reference.png" width={1536} height={1024} sizes="1200px" alt="Concept mobile: lo spazio Business di Lella." /></div></div>
+        </section>
+        <section className="marketing-memory content-width" id="memoria">
+          <div className="memory-editorial"><span className="overline">IL CONTESTO CHE SCEGLI DI CONDIVIDERE</span><div><span>Le tue preferenze</span><span>I tuoi progetti</span><span>Quello che conta per te</span></div><small>Personale e professionale, separati.</small></div>
+          <div className="marketing-heading"><span className="overline">MEMORIA, CON IL TUO PERMESSO</span><h2>Ripartire da te.<br /><span>Non da zero.</span></h2><p>Lella è pensata per ricordare quello che scegli di condividere: le tue preferenze, i tuoi progetti, il modo in cui ti piace fare le cose.</p><p>Informazioni che potrai controllare e cancellare, per ritrovare il contesto giusto alla prossima conversazione.</p><small>Funzionalità in sviluppo</small></div>
+        </section>
+        <section className="marketing-trust content-width"><div className="marketing-heading"><span className="overline">L’AI AIUTA. TU DECIDI.</span><h2>Il controllo resta tuo.</h2></div><div><p>Stiamo costruendo Lella attorno a permessi chiari, accessi gestiti da te e approvazioni prima delle azioni importanti.</p><div className="trust-principles"><span><Check size={16} /> Conferme esplicite</span><span><Check size={16} /> Browser controllabile</span><span><Check size={16} /> Memoria gestibile</span></div></div></section>
+        <section className="access-section content-width" id="waitlist">
+          <div className="access-copy">
+            <span className="overline">IL PROSSIMO PASSO</span>
+            <h2>
+              Lella sta prendendo forma.
+              <br />
+              <span>Ci vediamo qui.</span>
+            </h2>
+            <p>
+              Stiamo costruendo l’assistente per la tua vita e il tuo lavoro.{" "}
+              {registrationsOpen
+                ? "Lascia la tua email per ricevere un invito all’accesso anticipato."
+                : "Le iscrizioni apriranno quando tutto sarà pronto."}
+            </p>
+            <div className="access-facts">
+              <span>
+                <Check size={14} /> Personal e Business
+              </span>
+              <span>
+                <Check size={14} /> Iscrizione gratuita
+              </span>
+            </div>
+            <div className="faq-list" id="domande">
+              <h3>Prima di iniziare.</h3>
+              {faqs.map(([question, answer], index) => (
+                <div className="faq-item" key={question}>
+                  <h4>
+                    <button
+                      aria-expanded={faq === index}
+                      aria-controls={`faq-answer-${index}`}
+                      id={`faq-question-${index}`}
+                      onClick={() => setFaq(faq === index ? null : index)}
+                    >
+                      {question}
+                      <Plus size={16} />
+                    </button>
+                  </h4>
+                  <div
+                    id={`faq-answer-${index}`}
+                    role="region"
+                    aria-labelledby={`faq-question-${index}`}
+                    hidden={faq !== index}
+                  >
+                    <p>{answer}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <Waitlist
+            open={registrationsOpen}
+            audience={audience}
+            onAudience={setAudience}
+          />
+        </section>
+      </main>
+      <footer className="site-footer content-width">
+        <a className="wordmark" href="#top">
+          lella<span>.</span>
+        </a>
+        <span>© {new Date().getFullYear()} Lella · Progetto in sviluppo</span>
+        <a href="/privacy">
+          Privacy <ArrowUpRight size={12} />
+        </a>
+        <a href="#top" className="footer-top-link">
+          Torna su <ArrowRight size={13} />
+        </a>
+      </footer>
+    </div>
+  );
+}

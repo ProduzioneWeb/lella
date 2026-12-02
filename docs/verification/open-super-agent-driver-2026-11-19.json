@@ -1,0 +1,41 @@
+{
+  "source": "/tmp/lella-osa-evaluation",
+  "results": [
+    {
+      "driver": "lella",
+      "test": "nested menu at pointer",
+      "pass": true,
+      "ms": 170,
+      "state": {
+        "page": 0,
+        "menu": 650
+      }
+    },
+    {
+      "driver": "open-super-agent",
+      "test": "nested menu at pointer",
+      "pass": false,
+      "ms": 771,
+      "state": {
+        "page": 700,
+        "menu": 0
+      }
+    },
+    {
+      "driver": "open-super-agent",
+      "test": "document scroll reaches QR fixture",
+      "pass": true
+    },
+    {
+      "driver": "open-super-agent",
+      "test": "manually entered OTP omitted from snapshot",
+      "pass": false
+    },
+    {
+      "driver": "open-super-agent",
+      "test": "Italian button classified for confirmation",
+      "pass": false
+    }
+  ],
+  "scope": "Unmodified upstream CDP helper against disposable real Chrome. Upstream full-app approval and VNC viewer not exercised by this script."
+}

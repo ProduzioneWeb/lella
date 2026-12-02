@@ -1,0 +1,71 @@
+/* Opaque manual browser chrome and compact contextual Home. DESIGN.md 20 Nov. */
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded {
+ background:var(--aw-bg);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ height:calc(100dvh - var(--lc-8));max-height:calc(100dvh - var(--lc-8));
+}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded :is(.lc-browser-toolbar,.lc-browser-footer) {
+ background:var(--lr-preview-surface);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded .lc-browser-toolbar {height:auto;min-height:var(--lc-hit);padding:var(--lc-2) var(--lc-3);gap:var(--lc-3);border-bottom:1px solid var(--aw-line)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded .lc-browser-identity {text-align:left;gap:0}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded .lc-browser-identity .lc-browser-status {position:static;clip-path:none;width:auto;height:auto;overflow:visible;font-size:var(--lc-xs);line-height:1.5}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded .lc-browser-destination {font-size:var(--lc-sm)}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded .lc-browser-tools .aw-icon {border-radius:var(--lc-radius);background:transparent;box-shadow:none}
+.lella-app.aw-client .lc-browser-expanded .aw-icon:focus-visible {outline:2px solid var(--aw-accent);outline-offset:-2px}
+.lella-app.aw-client .lc-browser-expanded .aw-local-browser {overflow:hidden;min-height:0;min-width:0}
+.lella-app.aw-client .lc-browser-expanded .aw-browser-canvas {flex:1;min-height:0;min-width:0;max-height:none;overflow:auto}
+.lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded .lc-browser-footer {padding:var(--lc-2) var(--lc-3);border-top:1px solid var(--aw-line)}
+.lella-app.aw-client .lc-browser-session .aw-browser-continue:disabled {opacity:.5;cursor:not-allowed}
+.lella-app.aw-client .lc-browser-connection {display:flex;align-items:center;justify-content:space-between;gap:var(--lc-3);padding:var(--lc-3) var(--lc-4);background:var(--lr-preview-surface);color:var(--aw-text);border-top:1px solid var(--aw-line);line-height:1.5;font-size:var(--lc-sm)}
+.lella-app.aw-client .lc-browser-connection :is(p,small) {margin:0;color:var(--aw-muted);font-size:var(--lc-xs)}
+.lella-app.aw-client .lc-browser-connection .aw-result-action {flex-shrink:0;margin:0;min-height:var(--lc-hit);font-size:var(--lc-sm)}
+.lella-app.aw-client .aw-browser-square .lc-browser-connection {display:none}
+.lella-app.aw-client .aw-browser-canvas[data-stale=true] img {opacity:.4;pointer-events:none}
+.lella-app.aw-client .lc-browser-input-error {margin:0;padding:var(--lc-3) var(--lc-4);font-size:var(--lc-sm);background:var(--lr-preview-surface)}
+.lella-app.aw-client :is(aside,dialog).lc-contextual-home {padding:var(--lc-6) var(--lc-4);gap:var(--lc-4);overscroll-behavior:contain;scroll-padding:var(--lc-4)}
+.lella-app.aw-client .lc-contextual-home>.portal-dashboard-toolbar {position:static;opacity:1;min-height:var(--lc-hit);margin:0;flex-shrink:0}
+.lella-app.aw-client .lc-contextual-home :is(.portal-card,.hp-card) {padding:var(--lc-4);overflow:visible}
+.lella-app.aw-client .lc-contextual-home .portal-welcome {padding:0;overflow:hidden}
+.lella-app.aw-client .lc-contextual-home .hp-card-heading {gap:var(--lc-2);min-width:0}
+.lella-app.aw-client .lc-contextual-home .hp-card-heading h3 {min-width:0;overflow-wrap:anywhere;font-size:var(--lc-body)}
+.lella-app.aw-client .lc-contextual-home .hp-options {flex-shrink:0}
+.lella-app.aw-client .lc-contextual-home .hp-options>summary {min-width:var(--lc-hit);min-height:var(--lc-hit);display:grid;place-items:center}
+.lella-app.aw-client .lc-contextual-home .hp-options>div {z-index:4;max-width:calc(var(--lc-home-width) - var(--lc-8));background:var(--aw-bg)}
+.lella-app.aw-client .lc-contextual-home .hp-body {padding:var(--lc-2) 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.lella-app.aw-client .lc-contextual-home .hp-weather-visual {gap:var(--lc-3);min-width:0}
+.lella-app.aw-client .lc-contextual-home .hp-weather-reading {min-width:0;flex-wrap:wrap}
+.lella-app.aw-client .lc-contextual-home .hp-weather-reading strong {font-size:var(--lc-hero);line-height:1.2}
+.lella-app.aw-client .lc-contextual-home .hp-weather-reading :is(span,small) {font-size:var(--lc-xs);overflow-wrap:anywhere}
+.lella-app.aw-client .lc-contextual-home .hp-panel-details>summary {display:flex;align-items:center;min-height:var(--lc-hit);font-size:var(--lc-xs)}
+.lella-app.aw-client .lc-contextual-home .portal-card header {margin-bottom:var(--lc-2)}
+.lella-app.aw-client .lc-contextual-home .portal-card p {font-size:var(--lc-sm);margin:0;overflow-wrap:anywhere}
+.lella-app.aw-client .lc-contextual-home .portal-welcome p {font-size:var(--lc-body)}
+@media(max-width:640px) {
+ .lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded {height:calc(100dvh - var(--lc-4));max-height:calc(100dvh - var(--lc-4))}
+ .lella-app.aw-client .lc-browser-expanded .lr-browser-lights {display:none}
+ .lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded .lc-browser-toolbar {padding:var(--lc-1) var(--lc-2);gap:var(--lc-1)}
+ .lella-app.aw-client .aw-auto-browser.lc-browser-session .lc-browser-expanded .lc-browser-status {font-size:var(--lc-xs)}
+ .lella-app.aw-client .lc-browser-connection {flex-wrap:wrap;padding:var(--lc-3)}
+}
+.lella-app.aw-client :is(.lc-browser-expanded,.lc-contextual-home) :is(button,summary,.aw-browser-canvas) {animation:none;transition:none}
+
+.lella-app.aw-client .lc-browser-expanded .lc-browser-footer .lc-browser-end {margin-right:auto;color:var(--aw-muted);border-color:transparent}
+
+/* Supplemental UI rules: native disclosures, tonal feedback, shared radii. */
+.lella-app.aw-client .lc-contextual-home .hp-options>div {padding:var(--lc-2);border-radius:var(--lc-card);background:var(--lr-preview-surface);box-shadow:var(--lc-shadow)}
+.lella-app.aw-client .lc-contextual-home .hp-options>div>button {border-radius:max(0px,calc(var(--lc-card) - var(--lc-2)));color:var(--aw-text)}
+.lella-app.aw-client .lc-contextual-home .hp-header {overflow:visible;gap:var(--lc-2)}
+.lella-app.aw-client .lc-contextual-home .hp-header h2 {min-width:0;font-size:var(--lc-sm);text-wrap:pretty}
+.lella-app.aw-client .lc-contextual-home .hp-panel-details>summary {justify-content:space-between;gap:var(--lc-2);cursor:pointer}
+.lella-app.aw-client .lc-contextual-home .hp-panel-details>summary svg {flex-shrink:0;transition:none}
+.lella-app.aw-client .lc-contextual-home .hp-panel-details[open]>summary svg {transform:rotate(180deg)}
+.lella-app.aw-client :is(.lc-browser-expanded,.lc-contextual-home) :is(button,summary):active:not(:disabled) {background:var(--lc-accent-wash)}
+.lella-app.aw-client .lc-contextual-home :is(button,summary):focus-visible {outline:2px solid var(--aw-accent);outline-offset:2px}
+@media(hover:hover) and (pointer:fine) {
+ .lella-app.aw-client .lc-contextual-home :is(.hp-options summary,.hp-options button,.hp-panel-details>summary):hover {background:var(--lc-accent-wash)}
+}
+.lella-app.aw-client .lc-contextual-home .portal-welcome .portal-edit {background:var(--lr-preview-surface);color:var(--aw-text);border-radius:var(--lc-radius)}
+.lella-app.aw-client[data-theme=light] .lc-contextual-home :is(.portal-card,.hp-card) {box-shadow:var(--lr-light-surface-shadow)}
+
+/* Only the status label fades. The same live canvas and controls stay immediate. */
+.lella-app .lc-browser-status-label{display:inline-block}

@@ -1,0 +1,56 @@
+[
+  {
+    "title": "SPID: scelta del gestore e attivazione",
+    "description": "Choose an accredited provider from the current official comparison. Match recognition method to available identity documents, residence and devices. User performs personal recognition; do not assume NFC, smart-card or video recognition works inside a remote browser. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://www.spid.gov.it/cos-e-spid/come-scegliere-tra-gli-idp/",
+    "retrievedAt": "2026-11-04T20:43:34.112142+00:00"
+  },
+  {
+    "title": "PosteID SPID: richiesta, recupero e gestione identità",
+    "description": "Distinguish activation, recovery, profile changes and renewal. Inspect the corresponding current FAQ and official provider page. Ask only missing prerequisites; identity checks and device approvals stay with the user. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://www.poste.it/assistenza/faq-poste-id/",
+    "retrievedAt": "2026-11-04T20:43:34.112180+00:00"
+  },
+  {
+    "title": "PosteID: rinnovo funzionalità SPID",
+    "description": "Verify current identity state, eligibility and quote. Secure email challenge followed by payment if required. Processing is not confirmed renewal. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://posteid.poste.it/rinnovo_prelogin.shtml",
+    "retrievedAt": "2026-11-04T20:43:34.112181+00:00"
+  },
+  {
+    "title": "Poste: registrazione account",
+    "description": "Prepare registration using the observed official form. Verify account activation separately from verification for restricted products. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://www.poste.it/registrati-online",
+    "retrievedAt": "2026-11-04T20:43:34.112182+00:00"
+  },
+  {
+    "title": "MyPoste: gestione prodotti e servizi online",
+    "description": "Discover the requested service in the authenticated area; this is a service directory, not evidence every product is enabled for the user. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://www.poste.it/servizi-online-area-personale",
+    "retrievedAt": "2026-11-04T20:43:34.112183+00:00"
+  },
+  {
+    "title": "Poste: recupero account e assistenza registrazione",
+    "description": "Read the applicable recovery instructions. Preserve provider identity checks; never infer successful recovery from a sent OTP. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://www.poste.it/assistenza/faq-registrazione-e-assistenza-clienti/",
+    "retrievedAt": "2026-11-04T20:43:34.112184+00:00"
+  },
+  {
+    "title": "BancoPosta online: accesso e autorizzazione operazioni",
+    "description": "Use user-controlled strong authentication. Reading a balance differs from authorizing a transaction; each payment requires the existing exact-action approval. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://www.poste.it/servizi-accessori-conti-bancoposta/bancoposta-online",
+    "retrievedAt": "2026-11-04T20:43:34.112185+00:00"
+  },
+  {
+    "title": "ANPR: visura, autocertificazioni, certificati e rettifica dati",
+    "description": "Discover the exact ANPR service. A downloaded certificate differs from a submitted correction request; verify the artifact or protocol accordingly. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://innovazione.gov.it/dipartimento/focus/servizi-digitali-anagrafe-nazionale/",
+    "retrievedAt": "2026-11-04T20:43:34.112185+00:00"
+  },
+  {
+    "title": "Agenzia Entrate: servizi agili per cittadini",
+    "description": "Official service guide: discover the exact tax service and current channel. Do not treat guidance as a filed declaration or infer eligibility, amounts or legal representations. Source guidance only; inspect current official flow, preserve secure authentication and obtain executor approval before consequential actions. Execution not verified.",
+    "sourceUrl": "https://www1.agenziaentrate.gov.it/web_app_entrate/servizi_agenzia.html",
+    "retrievedAt": "2026-11-04T20:43:34.112187+00:00"
+  }
+]

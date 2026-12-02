@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {moduleLoader} from './server-module-loader.mjs';
+const {inspectAuthOutcome}=moduleLoader({[path.resolve('lib/browser-agent-runtime/private-fields.ts')]:{privateFieldIdentity:async target=>target.identity}})('lib/browser-agent-runtime/auth-outcome.ts');
+const page=(rejected=false)=>({frames:()=>[{locator:()=>({evaluateAll:async()=>rejected})}]});
+const field=(visible=true,identity='password')=>({target:{isVisible:async()=>visible,identity}});
+test('clicking submit with unchanged form remains pending',async()=>assert.equal(await inspectAuthOutcome(page(),[field()],['password']),'pending'));
+test('destination validation failure is rejected',async()=>assert.equal(await inspectAuthOutcome(page(true),[field()],['password']),'rejected'));
+test('password replaced with OTP advances only the current step',async()=>assert.equal(await inspectAuthOutcome(page(),[field(true,'otp')],['password']),'advanced'));
+test('removed form permits worker to observe next step',async()=>assert.equal(await inspectAuthOutcome(page(),[field(false)],['password']),'advanced'));
+test('missing evidence never proves phone approval',async()=>assert.equal(await inspectAuthOutcome(page(),[],[]),'pending'));

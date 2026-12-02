@@ -1,0 +1,14 @@
+// Real browser/execution layer, synthetic merchant; never buys a real ticket.
+import assert from 'node:assert/strict';import {mkdtempSync,rmSync}from'node:fs';import{moduleLoader}from'./server-module-loader.mjs';
+const dir=mkdtempSync('/tmp/lella-bookings-');process.env.LELLA_SECURE_DIRECTORY=dir;process.env.LELLA_BROWSER_PROVIDER='local';const load=moduleLoader(),s=load('lib/browser-session.ts'),c=load('lib/browser-controls.ts'),a=load('lib/browser-approval.ts');
+try{for(const category of ['Flight passenger','Train ticket','Hotel check-in','Concert ticket']){
+ const owner='booking-'+category,key=s.targetSessionKey(owner,'example.com');await s.createBrowser(key,{owner,site:'example.com'});const session=s.browserSession(key),page=session.browser.contexts()[0].pages()[0];
+ await page.route('https://example.com/**',r=>r.fulfill({contentType:'text/html',body:'<h1>Booking review</h1>'}));await page.goto('https://example.com/payment');
+ await page.setContent(`<p>${category} 1 Ticket €50.00 Fees €0.00 Total €50.00 Visa 1111</p><p>Milano → Roma 20 November 10:00</p><p>1 adult</p><p>Non-refundable</p><form onsubmit="event.preventDefault();window.submits=(window.submits||0)+1;document.querySelector('#result').textContent='Booking confirmed. Booking reference: TEST1234'"><button>Pay now</button></form><div id=result></div>`);
+ const details={items:[{name:'Ticket',quantity:'1',price:'€50.00'}],fees:['Fees €0.00'],total:'€50.00',payment:'Visa 1111',currency:'EUR',itinerary:'Milano → Roma 20 November 10:00',travellers:'1 adult',conditions:'Non-refundable'};
+ let e=(await c.observeControls(page)).find(x=>x.label==='Pay now');assert.deepEqual(await c.controlAction(page,e.id,'click'),{approval:true});assert.equal(await page.evaluate(()=>window.submits||0),0);
+ await assert.rejects(a.requestApproval(owner,session.liveUrl,page,e.id,{...details,itinerary:undefined}),/itinerary/);
+ let approval=await a.requestApproval(owner,session.liveUrl,page,e.id,details);await page.locator('p').first().evaluate(n=>n.textContent+=' Price updated');assert.equal((await a.approveAction(owner,approval.id)).status,'expired');assert.equal(await page.evaluate(()=>window.submits||0),0);
+ e=(await c.observeControls(page)).find(x=>x.label==='Pay now');approval=await a.requestApproval(owner,session.liveUrl,page,e.id,details);const results=await Promise.all([a.approveAction(owner,approval.id),a.approveAction(owner,approval.id)]);assert.ok(results.some(x=>x.status==='confirmed'&&x.receipt==='TEST1234'));assert.equal(await page.evaluate(()=>window.submits),1);await a.approveAction(owner,approval.id);assert.equal(await page.evaluate(()=>window.submits),1);
+ await s.closeBrowser(owner);console.log('PASS '+category+': review, approval, changed-state rejection, single submission, verified reference');
+}}finally{rmSync(dir,{recursive:true,force:true});}

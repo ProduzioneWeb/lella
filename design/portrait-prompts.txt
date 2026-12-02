@@ -1,0 +1,5 @@
+Personal portrait — built-in image_gen
+Create a high resolution photorealistic editorial lifestyle photograph, vertical 2:3 portrait for a premium Italian AI assistant website. A woman around 30 with shoulder-length brown hair, wearing a cream knit sweater, seated on a sofa at home, holding a dark smartphone naturally with anatomically correct hands, looking down at it with a slight relaxed smile. Composition waist up, face centered horizontally around 38 percent from top, phone visible at right below her face. Warm sunset window light, soft peach curtains, subtle lavender ambient highlights. Face and eyes precisely focused, natural pores and hair strands, crisp photographic detail, realistic skin, no smoothing or painterly rendering. Background softly defocused but subject sharply resolved. Leave some quiet space above her head for a separately rendered cloud mascot. No mascot in this image, no floating objects, no text, no logos, no borders, no UI. Match premium warm intimate lifestyle photography, not an illustration.
+
+Business portrait — built-in image_gen
+undefined

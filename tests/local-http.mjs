@@ -1,0 +1,3 @@
+import http from 'node:http';
+/** Node fetch rewrites Host; preserve the production local-origin guard on an isolated test port. */
+export function localFetch(url,options={}){if(!process.env.TEST_REQUEST_ORIGIN)return fetch(url,options);return new Promise((resolve,reject)=>{const target=new URL(url);if(target.protocol!=='http:'||!['127.0.0.1','localhost'].includes(target.hostname))return reject(Error('Local test endpoint required'));const req=http.request(target,{method:options.method,headers:options.headers},res=>{const chunks=[];res.on('data',b=>chunks.push(b));res.on('end',()=>resolve(new Response(Buffer.concat(chunks),{status:res.statusCode,headers:res.headers})));});req.on('error',reject);req.end(options.body);});}

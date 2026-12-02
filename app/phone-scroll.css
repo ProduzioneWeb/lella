@@ -1,0 +1,40 @@
+.phone-scroll-hero {
+ --phone-width:272px;--phone-radius:40px;--phone-screen-radius:35px;--phone-bezel:6px;--phone-camera-width:68px;--phone-camera-height:18px;--phone-perspective:1200px;--phone-stage:1280px;
+ position:relative;display:flex;align-items:center;justify-content:center;min-height:var(--phone-stage);padding:var(--space-16) var(--space-6);color:var(--design-night-ink);
+}
+.phone-scroll-perspective {width:100%;perspective:var(--phone-perspective);}
+.phone-scroll-title {position:relative;z-index:0;margin-inline:auto;max-width:var(--heading-width);text-align:center;}
+html:not([data-reference="true"]) .master-shell .phone-scroll-title .marketing-heading {max-width:none;width:100%;}
+html:not([data-reference="true"]) .master-shell .phone-scroll-title .marketing-heading p {margin-inline:auto;max-width:var(--heading-width);}
+.phone-scroll-title .demo-concept-note {display:block;margin-top:var(--space-4);}
+.phone-scroll-device {position:relative;z-index:1;margin-top:var(--space-20);transform-origin:center center;}
+.scroll-phone-frame {position:relative;width:var(--phone-width);margin-inline:auto;}
+.phone-chassis {aspect-ratio:9/19.5;border:1px solid var(--design-night-line);border-radius:var(--phone-radius);background:var(--design-night-muted);padding:var(--phone-bezel);box-shadow:var(--shadow-lift);}
+.phone-screen {position:relative;height:100%;overflow:hidden;border-radius:var(--phone-screen-radius);background:var(--design-night);color:var(--design-night-ink);border:1px solid var(--design-night-line);}
+.phone-camera {position:absolute;z-index:2;left:50%;top:var(--space-2);width:var(--phone-camera-width);height:var(--phone-camera-height);transform:translateX(-50%);background:#000;border-radius:var(--radius-pill);}
+.phone-side {position:absolute;width:3px;background:var(--design-night-muted);border-radius:var(--radius-ui);}
+.phone-side-short {left:-2px;top:16%;height:var(--space-6);}
+.phone-side-volume {left:-2px;top:24%;height:var(--space-12);}
+.phone-side-power {right:-2px;top:22%;height:var(--space-12);}
+.phone-flight-preview {height:100%;display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4) var(--space-3) var(--space-6);font-size:var(--type-caption);line-height:1.5;}
+.phone-status {display:flex;justify-content:space-between;padding-inline:var(--space-3);font-size:var(--type-caption);}
+.phone-brand {display:flex;align-items:center;gap:var(--space-2);}
+.phone-brand .cloud-mascot {width:var(--space-8);height:var(--space-8);}
+.phone-brand strong {font-size:var(--type-card);}
+.phone-brand > span {margin-left:auto;color:var(--design-night-muted);font-size:10px;}
+.phone-prompt {background:var(--design-night-panel);border:1px solid var(--design-night-line);padding:var(--space-3);border-radius:var(--radius-panel);margin:0;}
+.phone-progress {list-style:none;padding:0;margin:0;display:grid;gap:var(--space-2);font-size:10px;color:var(--design-night-muted);}
+.phone-progress li {display:flex;align-items:center;gap:var(--space-2);}
+.phone-progress svg {color:var(--design-night-accent);flex-shrink:0;}
+.phone-flight-results {display:grid;gap:var(--space-2);}
+.phone-flight-results button {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--space-2);min-height:var(--space-20);padding:var(--space-3);background:var(--design-ground);color:var(--design-ink);border-radius:var(--radius-ui);border:1px solid var(--design-line);text-align:left;cursor:pointer;}
+.phone-flight-results button > span {display:flex;flex-direction:column;gap:var(--space-1);}
+.phone-flight-results strong,.phone-flight-results b {font-size:10px;}
+.phone-flight-results small {font-size:9px;color:var(--design-muted);}
+.phone-flight-results button > svg:last-child {display:none;}
+.phone-composer {margin-top:auto;background:var(--design-night-panel);color:var(--design-night-muted);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-3);min-height:var(--space-12);border:1px solid var(--design-night-line);border-radius:var(--radius-pill);font-size:10px;text-align:left;cursor:pointer;}
+.phone-home-bar {position:absolute;bottom:var(--space-2);left:50%;transform:translateX(-50%);height:var(--space-1);width:var(--space-20);background:var(--design-night-muted);border-radius:var(--radius-pill);}
+.phone-screen button:focus-visible {outline:2px solid var(--design-night-accent);outline-offset:2px;}
+@media(max-width:767px) {.phone-scroll-hero {--phone-width:240px;--phone-stage:1120px;} .phone-flight-preview {gap:var(--space-3);} .phone-flight-results button {min-height:var(--space-16);padding:var(--space-2);}}
+@media(max-width:359px) {.phone-scroll-hero {--phone-width:208px;} .phone-flight-preview {gap:var(--space-2);}}
+@media(prefers-reduced-motion:reduce) {.phone-scroll-hero {min-height:0;} .phone-scroll-device,.phone-scroll-title {transform:none!important;}}

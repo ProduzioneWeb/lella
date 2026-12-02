@@ -1,0 +1,31 @@
+async(page)=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto('http://127.0.0.1:3000/app');
+ await page.evaluate(()=>document.fonts.ready);
+ await page.getByRole('navigation',{name:'Viste dell’app'}).getByRole('button',{name:'Chat',exact:true}).click();
+ await page.screenshot({path:'output/playwright/app-desktop.png'});
+ const out={desktopOverflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)};
+ await page.getByRole('navigation',{name:'Viste dell’app'}).getByRole('button',{name:'Progetti',exact:true}).click();
+ await page.getByRole('button',{name:'Completati',exact:true}).click();
+ out.completed=await page.locator('.aw-project-list>button').count();
+ await page.locator('.aw-project-list>button').click();
+ out.dialog=await page.locator('dialog[open]').count();await page.keyboard.press('Escape');
+ await page.setViewportSize({width:360,height:800});
+ await page.getByRole('button',{name:'Attivi',exact:true}).click();
+ await page.screenshot({path:'output/playwright/app-mobile-projects.png'});
+ await page.getByRole('navigation',{name:'Viste dell’app'}).getByRole('button',{name:'Home',exact:true}).click();
+ await page.screenshot({path:'output/playwright/app-mobile-home.png',fullPage:true});
+ await page.getByRole('button',{name:'Aggiungi nota',exact:true}).click();await page.getByRole('textbox',{name:'Testo nuova nota'}).fill('Verificare la demo');await page.getByRole('button',{name:'Aggiungi',exact:true}).click();
+ out.note=await page.getByText('Verificare la demo',{exact:true}).count();
+ await page.getByRole('navigation',{name:'Viste dell’app'}).getByRole('button',{name:'Chat',exact:true}).click();
+ await page.screenshot({path:'output/playwright/app-mobile-chat.png'});
+ await page.getByRole('textbox',{name:'Messaggio a Lella'}).fill('Mostra le mie attività');await page.getByRole('button',{name:'Invia messaggio demo'}).click();
+ out.message=await page.getByText('Mostra le mie attività',{exact:true}).count();
+ out.mobileOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+ await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+ out.axe=await page.evaluate(async()=>(await window.axe.run(document.querySelector('.aw-shell'),{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})));
+ out.errors=errors;
+ if(out.desktopOverflow||out.mobileOverflow||out.completed!==1||out.dialog!==1||out.note!==1||out.message!==1||out.axe.length||errors.length)throw Error(JSON.stringify(out));
+ return out;
+}

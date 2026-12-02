@@ -1,0 +1,7 @@
+**
+!deployment/
+!deployment/openbot/
+!deployment/openbot/bridge.mjs
+!deployment/openbot/LICENSE.openbot
+
+!deployment/openbot/desktop.mjs

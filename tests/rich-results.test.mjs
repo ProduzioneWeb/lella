@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {moduleLoader} from './server-module-loader.mjs';
+const load=moduleLoader();
+const {validateCard}=await load('lib/agent/responses.ts');
+const {checkGrounding,checkFilters}=await load('lib/agent/grounding.ts');
+const url='https://example.com/item',link={label:'Apri',url};
+const evidence={urls:new Set([url]),photos:new Map([['https://example.com/photo.jpg',url]]),artifacts:new Set(),imageRequest:false,answerIds:new Set()};
+const samples=[{type:'discovery',title:'Risorse',items:[{title:'Risorsa',description:'Descrizione',link,photo:'https://example.com/photo.jpg'}]},{type:'facts',title:'Meteo',source:link,items:[{label:'Temperatura',value:'19°C'}]},{type:'schedule',title:'Appuntamenti',items:[{title:'Visita',when:'12 novembre 2026, 10:00',location:'Milano',price:'€90',link}]}];
+const notes={facts:[],caveats:[],alternatives:[]};
+const prep={conflicts:[],missing:[],filters:[]};
+const reply=cards=>({sends:[{type:'answer',text:'Ecco le opzioni.',cards}]});
+test('rich result types retain sourced values and exclude fabricated execution fields',()=>{for(const c of samples){const valid=validateCard({...c,status:'confirmed',receipt:'FAKE',approvalId:'FAKE'},evidence);assert.equal(valid.type,c.type);assert.equal(valid.status,undefined);assert.equal(valid.receipt,undefined);assert.equal(valid.approvalId,undefined);}assert.equal(validateCard(samples[0],evidence).items[0].photo,'https://example.com/photo.jpg');});
+test('rich cards require nonempty collections, bounded fields and observed sources',()=>{for(const c of samples){assert.throws(()=>validateCard({...c,items:[]},evidence));assert.throws(()=>validateCard({...c,items:Array(7).fill(c.items[0])},evidence));assert.throws(()=>validateCard(c,{...evidence,urls:new Set()}));}assert.throws(()=>validateCard({...samples[1],items:[{label:'Temperature',value:'x'.repeat(121)}]},evidence));});
+test('discovery photos belong to their linked source',()=>{const c={...samples[0],items:[{...samples[0].items[0],photo:'https://unrelated.example/photo.jpg'}]};assert.equal(validateCard(c,evidence).items[0].photo,undefined);});
+test('observed search URLs alone do not ground rich cards',()=>{for(const c of samples){assert.throws(()=>checkGrounding(reply([c]),notes,new Set(),[],true,prep),/Retrieve/);assert.doesNotThrow(()=>checkGrounding(reply([c]),notes,new Set([url]),[],true,prep));}});
+test('new collections respect count and cannot bypass hard comparison filters',()=>{const r=reply([samples[0],samples[2]]);assert.throws(()=>checkFilters(r,{...prep,filters:[{op:'count',value:1}]},notes),/More results/);assert.throws(()=>checkFilters(r,{...prep,filters:[{op:'count',value:3}]},notes),/Disclose/);assert.throws(()=>checkFilters(reply([samples[2]]),{...prep,filters:[{op:'max',field:'Prezzo',value:80}]},notes),/table\/products/);});

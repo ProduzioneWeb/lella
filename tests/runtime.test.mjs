@@ -1,0 +1,48 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {moduleLoader} from './server-module-loader.mjs';
+const dir=mkdtempSync(join(tmpdir(),'lella-runtime-'));process.env.LELLA_SECURE_DIRECTORY=dir;process.on('exit',()=>rmSync(dir,{recursive:true,force:true}));const load=moduleLoader(),jobs=load('lib/runtime/jobs.ts'),threads=load('lib/runtime/threads.ts');
+test('queue survives reload, isolates owners, claims once and cancellation cannot be undone',()=>{const j=jobs.enqueue('a','Research one subject');assert.equal(moduleLoader()('lib/runtime/jobs.ts').runtimeState('a').jobs[0].id,j.id);assert.equal(jobs.runtimeState('b').jobs.length,0);assert.equal(jobs.claimNext().id,j.id);assert.equal(jobs.claimNext(),null);jobs.updateJob('a',j.id,{state:'cancelled'});jobs.completeJob('a',j.id,{sends:[]});assert.equal(jobs.runtimeState('a').jobs[0].state,'cancelled');});
+test('interrupted jobs are surfaced, never automatically replayed',()=>{const j=jobs.enqueue('a','Research interrupted');jobs.claimNext();jobs.recoverInterrupted(Date.now()+300000);assert.equal(jobs.runtimeState('a').jobs.find(x=>x.id===j.id).state,'interrupted');assert.equal(jobs.claimNext(),null);});
+test('schedule handles explicit timezone and duplicate DST hour once',()=>{const r={cron:'30 2 * * *',timezone:'Europe/Rome'};assert.equal(jobs.occurrence(r,Date.parse('2026-10-25T00:30:00Z')),jobs.occurrence(r,Date.parse('2026-10-25T01:30:00Z')));assert.equal(jobs.occurrence(r,Date.parse('2026-10-25T03:30:00Z')),null);assert.throws(()=>jobs.validateSchedule('* * * * *','Europe/Rome'));assert.throws(()=>jobs.validateSchedule('0 9 * * *','Invented/Zone'));});
+test('routine enqueue is occurrence-idempotent and paused routines do not fire',()=>{const now=Date.now()+60000,date=new Date(now);const r=jobs.createRoutine('routine',{title:'Daily','prompt':'Read latest official release',timezone:'UTC',cron:`${date.getUTCMinutes()} ${date.getUTCHours()} * * *`});jobs.scheduleDue(now);jobs.scheduleDue(now);assert.equal(jobs.runtimeState('routine').jobs.length,1);jobs.editRoutine('routine',r.id,false);jobs.scheduleDue(now+86400000);assert.equal(jobs.runtimeState('routine').jobs.length,1);});
+test('completed results land in persistent thread and exact repeated routine output stays quiet',()=>{const routine=jobs.runtimeState('routine').routines[0],job=jobs.claimNext();const result={sends:[{id:'one',type:'answer',answersTo:[],text:'Result itself.',cards:[]}]};jobs.completeJob('routine',job.id,result);assert.equal(threads.readThread('routine','main')[0].content,'Result itself.');const again=jobs.enqueue('routine','Read latest official release','main',{routineId:routine.id,occurrence:'next'});jobs.claimNext();jobs.completeJob('routine',again.id,result);assert.equal(jobs.runtimeState('routine').jobs.at(-1).result.sends.length,0);});
+test('append-only history merges parallel saves and does not leak across owners',()=>{threads.mergeThread('history','main',[{id:'a',role:'user',content:'One'}]);threads.mergeThread('history','main',[{id:'b',role:'user',content:'Two'}]);threads.mergeThread('history','main',[{id:'a',role:'user',content:'Overwrite'}]);assert.deepEqual(threads.readThread('history','main').map(m=>m.content),['One','Two']);assert.deepEqual(threads.readThread('another','main'),[]);assert.throws(()=>threads.readThread('history','../vault'));});
+test('background policy rejects side effects, recursion and unknown tools',()=>{const {assertToolPolicy}=load('lib/agent/tool-policy.ts');for(const name of ['run_browser_task','integration_call','schedule_routine','run_in_background','made_up'])assert.throws(()=>assertToolPolicy(name,true));assert.equal(assertToolPolicy('draft_email',true).riskLevel,'write');});
+test('sandbox has no network, no host mounts, bounded memory and no image auto-pull',()=>{const {sandboxArguments}=load('lib/runtime/sandbox.ts');const args=sandboxArguments('fixture');for(const flag of ['--network=none','--read-only','--cap-drop=ALL','--memory=256m','--pull=never','--pids-limit=32'])assert.ok(args.includes(flag));assert.ok(!args.includes('-v'));assert.ok(!args.includes('--mount'));});
+test('provider maps credit failures without logging or echoing provider secrets',async()=>{const {AnthropicClient}=load('lib/agent/llm.ts');const old=process.env.ANTHROPIC_API_KEY;process.env.ANTHROPIC_API_KEY='test-placeholder';try{const client=new AnthropicClient(async()=>({ok:false,status:400,json:async()=>({error:{message:'Your credit balance is too low. confidential'}})}));await assert.rejects(()=>client.complete({max_tokens:1,system:'test',tools:[],tool_choice:{},messages:[]},new AbortController().signal),e=>e.message.includes('Credito Anthropic')&&!e.message.includes('confidential'));}finally{if(old)process.env.ANTHROPIC_API_KEY=old;else delete process.env.ANTHROPIC_API_KEY;}});
+test('worker endpoint processes a queued job through read-only agent API and persists its result',async()=>{const path=await import('node:path');const {NextRequest}=await import('next/server.js');let payload;const overrides={};overrides[path.resolve('lib/runtime/worker-auth.ts')]={validWorker:()=>true};overrides[path.resolve('app/api/chat/route.ts')]={POST:async request=>{payload=await request.json();return Response.json({response:{sends:[{id:'worker-result',type:'answer',answersTo:[payload.requestId],text:'The requested result.',cards:[]}]}});}};const worker=moduleLoader(overrides)('app/api/internal/worker/route.ts');const queued=jobs.enqueue('worker-test','Read a project report');const response=await worker.POST(new NextRequest('http://127.0.0.1:3000/api/internal/worker',{method:'POST'}));assert.equal(response.status,200);assert.equal(payload.delegated,true);assert.equal(payload.requestId,queued.id);assert.equal(jobs.runtimeState('worker-test').jobs[0].state,'done');assert.equal(threads.readThread('worker-test','main')[0].content,'The requested result.');});
+test('scheduled work retains the originating work/project chat, including after reload',()=>{
+ const now=Date.now()+120000,date=new Date(now),owner='scoped-schedule';
+ const routine=jobs.createRoutine(owner,{title:'Project briefing',prompt:'Read official news',threadId:'work_project_42',timezone:'UTC',cron:`${date.getUTCMinutes()} ${date.getUTCHours()} * * *`});
+ jobs.scheduleDue(now);jobs.scheduleDue(now);
+ const persisted=moduleLoader()('lib/runtime/jobs.ts').runtimeState(owner);
+ assert.equal(persisted.routines[0].threadId,'work_project_42');assert.equal(persisted.jobs.length,1);
+ const job=jobs.claimNext();assert.equal(job.threadId,'work_project_42');assert.equal(job.routineId,routine.id);
+ jobs.completeJob(owner,job.id,{sends:[{id:'brief',type:'answer',answersTo:[],text:'Project briefing result',cards:[]}]});
+ assert.equal(threads.readThread(owner,'work_project_42')[0].content,'Project briefing result');
+ assert.deepEqual(threads.readThread(owner,'main'),[]);assert.deepEqual(threads.readThread('other-owner','work_project_42'),[]);
+ assert.throws(()=>jobs.createRoutine(owner,{title:'Invalid',prompt:'Read news',threadId:'../main',timezone:'UTC',cron:'0 9 * * *'}));
+ jobs.editRoutine(owner,routine.id,false);
+});
+test('worker releases temporary credentials and surfaces interrupted attempts without replay',async()=>{
+ const path=await import('node:path'),{NextRequest}=await import('next/server.js');let revoked,access;
+ const overrides={};
+ overrides[path.resolve('lib/runtime/worker-auth.ts')]={validWorker:()=>true};
+ overrides[path.resolve('lib/runtime/auth.ts')]={authRequired:()=>true,internalOwnerSession:()=>{access='temporary-fixture-session';return access;},revokeAppSession:token=>{revoked=token;}};
+ overrides[path.resolve('app/api/chat/route.ts')]={POST:async()=>{throw Error('Private provider error must not leak');}};
+ const worker=moduleLoader(overrides)('app/api/internal/worker/route.ts'),job=jobs.enqueue('worker-failure','Read news');
+ const response=await worker.POST(new NextRequest('http://127.0.0.1:3000/api/internal/worker',{method:'POST'}));
+ assert.equal(response.status,500);assert.equal(revoked,access);
+ const saved=jobs.runtimeState('worker-failure').jobs.find(j=>j.id===job.id);
+ assert.equal(saved.state,'interrupted');assert.ok(!saved.error.includes('Private'));assert.equal(jobs.claimNext(),null);
+ const again=await worker.POST(new NextRequest('http://127.0.0.1:3000/api/internal/worker',{method:'POST'}));
+ assert.deepEqual(await again.json(),{idle:true});
+});
+test('worker cancellation stays cancelled when its request throws',async()=>{
+ const path=await import('node:path'),{NextRequest}=await import('next/server.js');
+ const job=jobs.enqueue('worker-cancel','Read news'),overrides={};
+ overrides[path.resolve('lib/runtime/worker-auth.ts')]={validWorker:()=>true};
+ overrides[path.resolve('app/api/chat/route.ts')]={POST:async()=>{jobs.updateJob('worker-cancel',job.id,{state:'cancelled'});throw Error('aborted');}};
+ const worker=moduleLoader(overrides)('app/api/internal/worker/route.ts');
+ await worker.POST(new NextRequest('http://127.0.0.1:3000/api/internal/worker',{method:'POST'}));
+ assert.equal(jobs.runtimeState('worker-cancel').jobs[0].state,'cancelled');
+});

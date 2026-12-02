@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+ <defs>
+  <linearGradient id="body" x1="28" y1="100" x2="93" y2="25" gradientUnits="userSpaceOnUse"><stop stop-color="#50307D"/><stop offset=".25" stop-color="#8850C5"/><stop offset=".48" stop-color="#D3A2FF"/><stop offset=".62" stop-color="#FFF4FF"/><stop offset=".78" stop-color="#C28AF8"/><stop offset="1" stop-color="#7740B6"/></linearGradient>
+  <linearGradient id="side" x1="39" y1="47" x2="99" y2="84" gradientUnits="userSpaceOnUse"><stop stop-color="#9A63D5"/><stop offset=".45" stop-color="#593189"/><stop offset="1" stop-color="#BB7DF4"/></linearGradient>
+  <linearGradient id="rim" x1="41" y1="101" x2="84" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#EBCFFF"/><stop offset=".4" stop-color="#C788FF"/><stop offset=".72" stop-color="#FFF7FF"/><stop offset="1" stop-color="#DFB1FF"/></linearGradient>
+  <linearGradient id="floor"><stop stop-color="#A78BFA" stop-opacity="0"/><stop offset=".4" stop-color="#C38AFF"/><stop offset=".56" stop-color="#FFF0FF"/><stop offset="1" stop-color="#A78BFA" stop-opacity="0"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#E4B6FF" stop-opacity=".8"/><stop offset="1" stop-color="#A454FF" stop-opacity="0"/></radialGradient>
+  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="bloom" x="-100%" y="-50%" width="300%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+ </defs>
+ <path d="M29 101V57a35 35 0 0 1 70 0v44" stroke="#B270FF" stroke-width="13" opacity=".65" filter="url(#halo)"/>
+ <ellipse cx="65" cy="103" rx="57" ry="10" fill="url(#light)"/>
+ <!-- Extruded rear face and continuous sculpted front face. -->
+ <path d="M30 101V55a35 35 0 0 1 70 0v47l-11-3V56a24 24 0 0 0-48 0v43Z" fill="url(#side)"/>
+ <path d="M25 99V54a34 34 0 0 1 68 0v45H82V54a23 23 0 0 0-46 0v45Z" fill="url(#body)"/>
+ <path d="M25 99V54a34 34 0 0 1 68 0v45" stroke="#DBB2FF" stroke-width="1.1"/>
+ <path d="M36 99V54a23 23 0 0 1 46 0v45" stroke="#D89AFF" stroke-width="5" filter="url(#bloom)"/>
+ <path d="M36 99V54a23 23 0 0 1 46 0v45" stroke="url(#rim)" stroke-width="1.9"/>
+ <path d="M29 48c3-21 27-34 44-23" stroke="#FFF5FF" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>
+ <path d="M7 102h114" stroke="url(#floor)" stroke-width="5" filter="url(#bloom)"/>
+ <path d="M7 102h114" stroke="url(#floor)" stroke-width="1"/>
+</svg>

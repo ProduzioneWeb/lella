@@ -1,0 +1,6 @@
+.lella-expression{display:inline-block;width:48px;height:48px;flex-shrink:0;background-image:url('/images/mascot/expressions.png');background-size:200% 200%;background-repeat:no-repeat;vertical-align:middle}
+.lella-expression[data-expression=working]{animation:lella-working-float 1.8s ease-in-out 3}
+@keyframes lella-working-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.lella-expression{animation:none!important}}
+.aw-task-inline>.lella-expression{width:32px;height:32px}
+.aw-order-expression{display:flex;align-items:center;gap:12px}
