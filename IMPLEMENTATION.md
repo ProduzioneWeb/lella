@@ -16,10 +16,14 @@ This update extends the existing Next.js/Anthropic/Browserbase app. It does not 
 | Approvals/vault | Existing encrypted saved logins, secure OTP/payment forms and page-bound approval executor preserved | Local key storage, not KMS; generic merchant support cannot guarantee all sites |
 | Settings accuracy | Removed stale “no vault” and “no scheduling” explanations | OAuth connectors, identity auth and billing are not configured |
 
+## Hosted mode — December 2026
+
+`LELLA_STORAGE=supabase` (see `DEPLOY.md`): Supabase Auth with email/password and magic link/email code, sealed session cookies, encrypted per-user records in Supabase Postgres with RLS, Vercel Cron for routines, Browserbase-only browser on Vercel, per-user model-call limits. Google/Apple sign-in, pgvector memory and a managed queue are still not implemented.
+
 ## Still outstanding, not represented as working features
 
-- Supabase Auth (magic link / Google / Apple), authenticated owner IDs across every route, RLS and server persistence for projects/panels; privacy and production rate limits. Local origin guards deliberately remain in place.
-- Postgres/pgvector memory, managed job queue and deployment workers. These require a database/deployment choice and configuration; this update deliberately does not add unused Prisma/BullMQ scaffolding.
+- Google / Apple sign-in; a privacy policy with the controller's details.
+- Postgres/pgvector memory and a managed job queue. These require a database/deployment choice and configuration; this update deliberately does not add unused Prisma/BullMQ scaffolding.
 - OAuth Gmail/Calendar/Drive/Slack, user-registered MCP, actual email send with edit/reject approvals. Drafting works without pretending an inbox is connected.
 - KMS-wrapped per-user vault keys, provider-supported tokenized card storage and production audit retention.
 - Personalized nightly action suggestions and isolated generated React panels. Existing bounded panels remain in place.

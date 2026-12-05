@@ -119,6 +119,10 @@ Keep both processes running for routines to execute with the page closed. The wo
 - Results are stored and delivered to the relevant thread. Exactly identical routine outputs are suppressed; this is not semantic relevance detection.
 - Interrupted jobs are surfaced, never automatically replayed. Cancellation prevents late delivery.
 
+### Hosted deployment
+
+For real users on Vercel with Supabase Auth and Postgres storage, see `DEPLOY.md` (`LELLA_STORAGE=supabase`). The notes below describe the local preview.
+
 ### Persistence and isolation
 
 History (500 messages per thread), private response notes (24 hours), generated files, routines and jobs are encrypted under `.local/secure`, scoped to the local HttpOnly owner cookie. History also has a browser-local offline copy. Parallel history saves merge by ID without overwriting existing messages. Files survive server restarts, capped at 200 per owner.

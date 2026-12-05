@@ -1,9 +1,10 @@
+import {withStore} from '../../../../lib/runtime/request-store';
 import {NextRequest,NextResponse} from 'next/server';
 import {allowedOrigin} from '../../../../lib/runtime/auth';
 import {localOwner} from '../../../../lib/runtime/access';
 import {submitDocuments} from '../../../../lib/browser-documents';
 export const runtime='nodejs';
-export async function POST(request:NextRequest){
+async function POST_handler(request:NextRequest){
  const json=(data:object,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
  if(!allowedOrigin(request.headers.get('origin'),request.headers.get('host'))||request.headers.get('x-lella-client-transport')==='insecure-lan')return json({error:'Accesso non consentito.'},403);
  let owner:string;try{owner=localOwner(request);}catch{return json({error:'Sessione richiesta.'},401);}
@@ -14,3 +15,4 @@ export async function POST(request:NextRequest){
  return json(await submitDocuments(owner,String(data.get('challengeId')||''),files));
  }catch(e){return json({error:e instanceof Error&&e.message.startsWith('Modulo riservato:')?e.message:'Modulo riservato: caricamento non completato. Riapri la scheda.'},400);}finally{for(const file of files.values())file.buffer.fill(0);}
 }
+export const POST=withStore(POST_handler);

@@ -1,3 +1,10 @@
+// Hosted storage is reached through the registered secure store (see secure-store.ts);
+// no relative imports, so this module can be evaluated standalone in tests.
+type HostedStore={getSecure<T>(owner:string,name:string):T|null;putSecure<T>(owner:string,name:string,value:T):void};
+const hostedStorage=()=>process.env.LELLA_STORAGE==='supabase';
+const hostedStore=()=>{const store=(globalThis as typeof globalThis & {lellaSecureStore?:HostedStore}).lellaSecureStore;if(!store)throw Error('Archivio non disponibile');return store;};
+const getSecure=<T,>(owner:string,name:string)=>hostedStore().getSecure<T>(owner,name);
+const putSecure=<T,>(owner:string,name:string,value:T)=>hostedStore().putSecure(owner,name,value);
 import {createHash,randomBytes} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync,renameSync,chmodSync} from 'node:fs';
 import {join} from 'node:path';
@@ -9,11 +16,12 @@ const norm=(v:string)=>v.trim().toLocaleLowerCase();
 export class MemoryStore{
  constructor(private directory=join(process.cwd(),'.local','agent-memory')){}
  private file(owner:string){return join(this.directory,createHash('sha256').update(owner).digest('hex')+'.json');}
- list(owner:string):Memory[]{try{const records=JSON.parse(readFileSync(this.file(owner),'utf8'));return Array.isArray(records)?records.slice(-200):[];}catch{return [];}}
+ list(owner:string):Memory[]{if(hostedStorage()){const v=getSecure<Memory[]>(owner,'memories');return Array.isArray(v)?v.slice(-200):[];}try{const records=JSON.parse(readFileSync(this.file(owner),'utf8'));return Array.isArray(records)?records.slice(-200):[];}catch{return [];}}
  forget(owner:string,id:string){
  if(!/^[a-f0-9]{24}$/.test(id))throw Error('Invalid memory identifier');
  const records=this.list(owner),next=records.filter(m=>m.id!==id);
  if(next.length===records.length)return false;
+ if(hostedStorage()){putSecure(owner,'memories',next);return true;}
  const path=this.file(owner),tmp=path+'.'+randomBytes(6).toString('hex');
  writeFileSync(tmp,JSON.stringify(next),{mode:0o600});renameSync(tmp,path);return true;
  }
@@ -33,6 +41,7 @@ export class MemoryStore{
  const memory:Memory={id:randomBytes(12).toString('hex'),kind:input.kind as Memory['kind'],quote,scope,sourceId:source.id,inferred:false,created:new Date().toISOString()};
  // Keep separate facts in the same situation: a new seat preference must not erase a budget.
  const next=[...records,memory];
+ if(hostedStorage()){putSecure(owner,'memories',next.slice(-200));return memory.id;}
  mkdirSync(this.directory,{recursive:true,mode:0o700});chmodSync(this.directory,0o700);
  const path=this.file(owner),tmp=path+'.'+randomBytes(6).toString('hex');writeFileSync(tmp,JSON.stringify(next.slice(-200)),{mode:0o600});renameSync(tmp,path);return memory.id;
  }

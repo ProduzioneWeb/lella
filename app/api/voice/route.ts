@@ -1,10 +1,11 @@
+import {withStore} from '../../../lib/runtime/request-store';
 import OpenAI from 'openai';
 import {NextRequest,NextResponse} from 'next/server';
 import {localOwner,limitedBody} from '../../../lib/runtime/access';
 export const runtime='nodejs';
 const starts=new Map<string,number>();
 const json=(value:unknown,status=200)=>NextResponse.json(value,{status,headers:{'Cache-Control':'no-store'}});
-export async function POST(request:NextRequest){
+async function POST_handler(request:NextRequest){
  let owner:string;try{owner=localOwner(request);}catch{return json({error:'Accedi a Lella per usare la voce.'},403);}
  if(!process.env.OPENAI_API_KEY)return json({error:'Configura OPENAI_API_KEY sul server.'},503);
  let sdp:string;try{const body=await limitedBody(request,64000);if(typeof body.sdp!=='string'||!body.sdp.startsWith('v=0')||!body.sdp.includes('m=audio'))throw Error();sdp=body.sdp;}catch{return json({error:'Connessione audio non valida.'},400);}
@@ -16,3 +17,4 @@ export async function POST(request:NextRequest){
  return json({sdp:result.transport.sdp});
  }catch(error){const status=error instanceof OpenAI.APIError?error.status:undefined;return json({error:status===401?'Chiave OpenAI non valida.':status===403||status===404?'GPT-Live non disponibile per questo progetto OpenAI.':status===429?'Credito o limite OpenAI raggiunto.':'Connessione vocale non riuscita. Puoi continuare a scrivere.',code:status||502},502);}
 }
+export const POST=withStore(POST_handler);

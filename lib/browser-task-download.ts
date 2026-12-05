@@ -1,13 +1,13 @@
 import type {Page,Response as BrowserResponse,Download} from 'playwright-core';
 import {createHash} from 'node:crypto';
-import {saveAttachment,readAttachment,MAX_ATTACHMENT_BYTES,type AttachmentInfo} from './agent/attachments';
+import {saveAttachment,attachmentInfo,MAX_ATTACHMENT_BYTES,type AttachmentInfo} from './agent/attachments';
 import {getSecure,putSecure} from './agent/secure-store';
 import {publicUrl} from './browser-session';
 import {isBrowserPdf,readBrowserPdf} from './browser-document';
 export type BrowserFile=AttachmentInfo & {source:string};
 export function savedBrowserFile(owner:string,id:string):BrowserFile|null{
- const file=readAttachment(owner,id),source=getSecure<string>(owner,'download-source-'+id);
- if(!file||!source)return null;const {data:_,...info}=file;return {...info,source};
+ const info=attachmentInfo(owner,id),source=getSecure<string>(owner,'download-source-'+id);
+ if(!info||!source)return null;return {...info,source};
 }
 function storePdf(owner:string,thread:string,bytes:Buffer,name:string,source:string):BrowserFile{
  if(!bytes.length||bytes.length>MAX_ATTACHMENT_BYTES||bytes.subarray(0,5).toString()!=='%PDF-'||!bytes.subarray(-2048).includes(Buffer.from('%%EOF')))throw Error('Il sito non ha restituito un PDF completo e valido, fino a 5 MB.');

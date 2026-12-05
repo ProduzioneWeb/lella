@@ -1,3 +1,4 @@
+import {withStore} from '../../../../lib/runtime/request-store';
 import {scopedOwner} from '../../../../lib/runtime/workspace';
 import {NextRequest,NextResponse} from 'next/server';
 import {allowedOrigin,readAppSession} from '../../../../lib/runtime/auth';
@@ -7,8 +8,8 @@ export const runtime='nodejs';
 const json=(value:unknown,status=200)=>NextResponse.json(value,{status,headers:{'Cache-Control':'no-store'}});
 // Require an actual signed-in account even if the rest of Lella is in local mode.
 function owner(r:NextRequest){const session=readAppSession(r.cookies.get('lella-browser')?.value);if(!session?.email)throw Error('Sign in required');return scopedOwner(session.owner,r);}
-export async function GET(r:NextRequest){try{const id=owner(r);return json({status:vaultStatus(),cards:listSavedCards(id)});}catch{return json({error:'Accedi a Lella.'},401);}}
-export async function POST(r:NextRequest){
+async function GET_handler(r:NextRequest){try{const id=owner(r);return json({status:vaultStatus(),cards:listSavedCards(id)});}catch{return json({error:'Accedi a Lella.'},401);}}
+async function POST_handler(r:NextRequest){
  if(!allowedOrigin(r.headers.get('origin'),r.headers.get('host')))return json({error:'Origine non valida.'},403);
  let id:string;try{id=owner(r);}catch{return json({error:'Accedi a Lella.'},401);}
  try{
@@ -21,3 +22,5 @@ export async function POST(r:NextRequest){
   return json(beginCardCapture(id,body.consent));
  }catch{return json({error:'Richiesta non valida. Nessun pagamento eseguito.'},400);}
 }
+export const GET=withStore(GET_handler);
+export const POST=withStore(POST_handler);

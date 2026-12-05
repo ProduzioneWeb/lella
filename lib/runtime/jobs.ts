@@ -1,3 +1,5 @@
+import {hostedStorage} from './session-token';
+import {storeContext} from './request-store';
 import {mergeThread} from './threads';
 import {randomBytes} from 'node:crypto';
 import {getSecure,putSecure} from '../agent/secure-store';
@@ -6,8 +8,9 @@ export type Job={id:string;owner:string;prompt:string;threadId:string;state:'que
 export type Routine={id:string;threadId?:string;title:string;prompt:string;cron:string;timezone:string;enabled:boolean;created:number;lastOccurrence?:string;lastResult?:string};
 type State={jobs:Job[];routines:Routine[]};
 const state=(owner:string):State=>getSecure<State>(owner,'runtime')||{jobs:[],routines:[]};
-function save(owner:string,value:State){putSecure(owner,'runtime',value);const owners=getSecure<string[]>('runtime-system','owners')||[];if(!owners.includes(owner))putSecure('runtime-system','owners',[...owners,owner]);}
-export function owners(){return getSecure<string[]>('runtime-system','owners')||[];}
+function save(owner:string,value:State){putSecure(owner,'runtime',value);if(hostedStorage())return;const owners=getSecure<string[]>('runtime-system','owners')||[];if(!owners.includes(owner))putSecure('runtime-system','owners',[...owners,owner]);}
+/** Hosted: owners are discovered from stored runtime records by the cron route. */
+export function owners(){if(hostedStorage())return [...(storeContext()?.ownerUsers.keys()||[])];return getSecure<string[]>('runtime-system','owners')||[];}
 export function runtimeState(owner:string){return state(owner);}
 const text=(v:unknown,max:number)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw Error('Testo non valido');return v.trim();};
 const thread=(v:unknown)=>{const id=text(v,80);if(!/^[a-zA-Z0-9_-]{1,80}$/.test(id))throw Error('Conversazione non valida');return id;};

@@ -18,8 +18,9 @@ export function saveAttachment(owner:string,name:string,bytes:Buffer,project='ma
  const info={id:randomBytes(24).toString('hex'),project,name:name.replace(/[\x00-\x1f/\\]/g,'').slice(0,160)||'Documento',mime,size:bytes.length,created:Date.now()};
  putSecure(owner,'attachment-'+info.id,{...info,data:bytes.toString('base64')});putSecure(owner,'attachments-index',[...index,info]);return info;
 }
+export function attachmentInfo(owner:string,id:string):AttachmentInfo|null{if(!/^[a-f0-9]{48}$/.test(id))return null;return listAttachments(owner).find(f=>f.id===id)||null;}
 export function readAttachment(owner:string,id:string):Attachment|null{if(!/^[a-f0-9]{48}$/.test(id))return null;return getSecure<Attachment>(owner,'attachment-'+id);}
-export function deleteAttachment(owner:string,id:string){if(!readAttachment(owner,id))throw Error('Allegato non disponibile.');removeSecure(owner,'attachment-'+id);putSecure(owner,'attachments-index',listAttachments(owner).filter(f=>f.id!==id));}
+export function deleteAttachment(owner:string,id:string){if(!attachmentInfo(owner,id))throw Error('Allegato non disponibile.');removeSecure(owner,'attachment-'+id);putSecure(owner,'attachments-index',listAttachments(owner).filter(f=>f.id!==id));}
 export function attachmentBlocks(owner:string,ids:unknown):unknown[]{
  if(ids===undefined)return [];if(!Array.isArray(ids)||ids.length>3||ids.some(id=>typeof id!=='string'))throw Error('Puoi usare fino a tre allegati per messaggio.');
  return [...new Set(ids)].flatMap(id=>{const file=readAttachment(owner,id);if(!file)throw Error('Un allegato non è più disponibile. Rimuovilo o caricalo di nuovo.');

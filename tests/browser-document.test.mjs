@@ -7,7 +7,7 @@ function fixture({status=200,mime='application/pdf',body=Buffer.from('%PDF-1.4\n
  const secure=new Map(),files=new Map();let requests=0,disposed=0;
  const load=moduleLoader({
   [path.resolve('lib/agent/secure-store.ts')]:{getSecure:(o,k)=>secure.get(o+k),putSecure:(o,k,v)=>secure.set(o+k,v)},
-  [path.resolve('lib/agent/attachments.ts')]:{MAX_ATTACHMENT_BYTES:100,readAttachment:(o,id)=>files.get(o+id),saveAttachment:(o,name,bytes)=>{const info={id:String(files.size),name,mime:'application/pdf',size:bytes.length};files.set(o+info.id,{...info,data:bytes.toString('base64')});return info;}},
+  [path.resolve('lib/agent/attachments.ts')]:{MAX_ATTACHMENT_BYTES:100,readAttachment:(o,id)=>files.get(o+id),attachmentInfo:(o,id)=>{const f=files.get(o+id);if(!f)return null;const {data:_,...info}=f;return info;},saveAttachment:(o,name,bytes)=>{const info={id:String(files.size),name,mime:'application/pdf',size:bytes.length};files.set(o+info.id,{...info,data:bytes.toString('base64')});return info;}},
  });
  const page={url:()=> 'https://example.test/document?private=token',evaluate:async()=>pdf,context:()=>({request:{get:async(url,options)=>{
   requests++;assert.equal(options.maxRedirects,0);assert.equal(options.timeout,15000);

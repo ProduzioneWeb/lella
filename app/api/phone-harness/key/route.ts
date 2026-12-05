@@ -1,13 +1,14 @@
+import {withStore} from '../../../../lib/runtime/request-store';
 import {NextRequest,NextResponse} from 'next/server';
 import {localOwner,limitedBody} from '../../../../lib/runtime/access';
 import {getSecure,putSecure,removeSecure} from '../../../../lib/agent/secure-store';
 export const runtime='nodejs';
 const name='phone-harness-api-key';
 const json=(data:object,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
-export async function GET(request:NextRequest){
+async function GET_handler(request:NextRequest){
  try{return json({saved:!!getSecure(localOwner(request),name)});}catch{return json({error:'Accedi di nuovo a Lella.'},401);}
 }
-export async function POST(request:NextRequest){
+async function POST_handler(request:NextRequest){
  let owner:string;try{owner=localOwner(request);}catch{return json({error:'Sessione o origine non valida.'},401);}
  if(request.headers.get('x-lella-client-transport')==='insecure-lan')return json({error:'Usa HTTPS o apri Lella su questo computer.'},403);
  try{
@@ -20,3 +21,5 @@ export async function POST(request:NextRequest){
  return json({saved:true});
  }catch{return json({error:'Salvataggio non riuscito. Riprova.'},400);}
 }
+export const GET=withStore(GET_handler);
+export const POST=withStore(POST_handler);
