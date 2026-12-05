@@ -17,16 +17,31 @@ export type Send = {id:string;type:'update'|'question'|'answer'|'fix';answersTo:
 export type Notes = {retrieved?:string[];retrievedAt?:Record<string,string>;facts:{fact:string;sources:string[]}[];caveats:string[];alternatives:string[]};
 export type PublicReply = {sends:Send[]};
 export type Evidence = {urls:Set<string>;photos:Map<string,string>;artifacts:Set<string>;files?:Map<string,FileDetails>;imageRequest:boolean;imageCount?:number;answerIds:Set<string>;pendingIds?:Set<string>};
-const obj=(v:unknown):Record<string,unknown>=>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Expected object');return v as Record<string,unknown>;};
+const obj=(v:unknown,label='value'):Record<string,unknown>=>{if(!v||typeof v!=='object'||Array.isArray(v))throw Error(`Expected object for ${label}`);return v as Record<string,unknown>;};
+const jsonValue=(v:unknown)=>{if(typeof v!=='string')return v;const s=v.trim();if(!/^[\[{]/.test(s))return v;try{return JSON.parse(s);}catch{return v;}};
+/** Accept harmless shape slips (JSON passed as a string, omitted empty notes or cards, a bare string for one answer) without loosening any content or evidence gate. */
+export function normalizeDelivery(raw:unknown):unknown{
+ const x=jsonValue(raw);if(!x||typeof x!=='object'||Array.isArray(x))return x;
+ const o={...(x as Record<string,unknown>)};
+ if(o.sends===undefined)for(const k of ['text','answer','reply','message'])if(typeof o[k]==='string'){o.sends=[{type:'answer',text:o[k],cards:[]}];break;}
+ let sends=jsonValue(o.sends);if(typeof sends==='string')sends=[{type:'answer',text:sends,cards:[]}];
+ if(sends&&typeof sends==='object'&&!Array.isArray(sends))sends=[sends];
+ if(Array.isArray(sends))o.sends=sends.map(s=>{const v=jsonValue(s);if(typeof v==='string')return {type:'answer',text:v,cards:[]};if(v&&typeof v==='object'&&!Array.isArray(v)){const r={...(v as Record<string,unknown>)};r.cards=r.cards===undefined?[]:jsonValue(r.cards);if(r.type===undefined)r.type='answer';return r;}return v;});
+ const notes=jsonValue(o.notes);
+ if(notes===undefined||notes===null||notes==='')o.notes={facts:[],caveats:[],alternatives:[]};
+ else if(notes&&typeof notes==='object'&&!Array.isArray(notes)){const n={...(notes as Record<string,unknown>)};for(const k of ['facts','caveats','alternatives']){const v=jsonValue(n[k]);n[k]=v===undefined||v===null?[]:v;}o.notes=n;}
+ else o.notes=notes;
+ return o;
+}
 const str=(v:unknown,max=12000)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw Error('Invalid text');return v.trim();};
 const arr=(v:unknown,max=20)=>{if(!Array.isArray(v)||v.length>max)throw Error('Invalid collection');return v;};
 const texts=(v:unknown,max=20)=>arr(v,max).map(x=>str(x));
 export function safeUrl(v:unknown){const s=str(v,2048);let u:URL;try{u=new URL(s);}catch{throw Error('Source and card URLs must be absolute http(s) URLs, never citation IDs or message labels. For facts supplied by the user use sources: [].');}if(!['https:','http:'].includes(u.protocol)||u.username||u.password)throw Error('Invalid URL');return u.href;}
 function observed(v:unknown,e:Evidence){const u=safeUrl(v);if(!e.urls.has(u)&&!e.urls.has(String(v)))throw Error('URL was not observed in this request');return u;}
-function link(v:unknown,e:Evidence):Link{const x=obj(v);const url=observed(x.url,e),preview=[...e.photos].find(([,page])=>page===url)?.[0];return {label:str(x.label,120),url,...(preview?{preview}: {})};}
+function link(v:unknown,e:Evidence):Link{const x=obj(v,'link ({label,url})');const url=observed(x.url,e),preview=[...e.photos].find(([,page])=>page===url)?.[0];return {label:str(x.label,120),url,...(preview?{preview}: {})};}
 function photo(v:unknown,page:string,e:Evidence){if(typeof v!=='string')return undefined;try{const u=safeUrl(v);return e.photos.get(u)===page?u:undefined;}catch{return undefined;}}
 export function validateCard(v:unknown,e:Evidence):Card{
- const x=obj(v),type=x.type,title=str(x.title,160);
+ const x=obj(v,'card'),type=x.type,title=str(x.title,160);
  if(type==='discovery'){
  const items=arr(x.items,6).map(v=>{const i=obj(v),l=link(i.link,e);return {title:str(i.title,160),description:str(i.description,300),link:l,photo:photo(i.photo,l.url,e)};});
  if(!items.length)throw Error('Empty discoveries');return {type,title,items};
@@ -62,10 +77,10 @@ export function validateCard(v:unknown,e:Evidence):Card{
  throw Error('Unknown card type');
 }
 export function validateResponse(raw:unknown,requestId:string,e:Evidence):{reply:PublicReply;notes:Notes}{
- const x=obj(raw),n=obj(x.notes);
- const notes:Notes={facts:arr(n.facts,60).map(v=>{const f=obj(v);return {fact:str(f.fact,2000),sources:arr(f.sources,8).map(u=>observed(u,e))};}),caveats:texts(n.caveats,15),alternatives:texts(n.alternatives,10)};
+ const x=obj(normalizeDelivery(raw),'deliver_response input (an object with notes and sends)'),n=obj(x.notes,'notes ({facts:[],caveats:[],alternatives:[]})');
+ const notes:Notes={facts:arr(n.facts,60).map(v=>{const f=obj(v,'notes.facts[] item');return {fact:str(f.fact,2000),sources:arr(f.sources,8).map(u=>observed(u,e))};}),caveats:texts(n.caveats,15),alternatives:texts(n.alternatives,10)};
  const input=arr(x.sends,2);if(!input.length)throw Error('Missing answer');
- const sends=input.map((v,i):Send=>{const s=obj(v),type=s.type,text=str(s.text,2000).replace(/\uE200cite\uE202[^\uE201]*\uE201/g,'').replace(/\s{2,}/g,' ').trim();
+ const sends=input.map((v,i):Send=>{const s=obj(v,'sends[] item ({type,text,cards:[]})'),type=s.type,text=str(s.text,2000).replace(/\uE200cite\uE202[^\uE201]*\uE201/g,'').replace(/\s{2,}/g,' ').trim();
  if(!['answer','question','fix'].includes(String(type)))throw Error('Progress belongs in the status card');
  if(text.split(/\s+/u).length>50||/[\n\r]|https?:|www\.|\*\*|^\s*(?:[-*#]|\d+\.)\s/u.test(text))throw Error('Bubble must be plain text, one paragraph, at most 50 words');
  if(type==='fix'&&(!s.corrects||!e.answerIds.has(String(s.corrects))))throw Error('Correction needs an existing answer');
