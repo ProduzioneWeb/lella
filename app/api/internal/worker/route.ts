@@ -1,3 +1,4 @@
+import {withStore} from '../../../../lib/runtime/request-store';
 import {authRequired,internalOwnerSession,revokeAppSession} from '../../../../lib/runtime/auth';
 import {NextRequest,NextResponse} from 'next/server';
 import {validWorker} from '../../../../lib/runtime/worker-auth';
@@ -5,7 +6,7 @@ import {scheduleDue,recoverInterrupted,claimNext,completeJob,updateJob,runtimeSt
 import {POST as chat} from '../../chat/route';
 export const runtime='nodejs';
 const root=globalThis as typeof globalThis & {lellaWorkerBusy?:boolean};
-export async function POST(r:NextRequest){
+async function POST_handler(r:NextRequest){
  if(!['localhost','127.0.0.1'].includes(r.nextUrl.hostname)||!validWorker(r.headers.get('x-lella-worker')))return NextResponse.json({error:'Unauthorized'},{status:403});
  if(root.lellaWorkerBusy)return NextResponse.json({busy:true});
  root.lellaWorkerBusy=true;
@@ -30,3 +31,4 @@ export async function POST(r:NextRequest){
   try{if(temporaryAccess)revokeAppSession(temporaryAccess);}finally{root.lellaWorkerBusy=false;}
  }
 }
+export const POST=withStore(POST_handler);

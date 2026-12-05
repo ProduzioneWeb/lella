@@ -62,3 +62,7 @@ services/openhuman/target/
 
 # Isolated browser refinement verification
 .next-refinement-verify/
+
+# Vercel CLI link
+.vercel/
+.vercel

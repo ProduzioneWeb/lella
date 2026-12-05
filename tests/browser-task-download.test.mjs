@@ -11,7 +11,7 @@ function fixture(){
  const load=moduleLoader({
   [path.resolve('lib/browser-session.ts')]:{publicUrl:async url=>{assert.equal(new URL(url).protocol,'https:');return url;}},
   [path.resolve('lib/agent/secure-store.ts')]:{getSecure:(owner,key)=>secure.get(owner+key),putSecure:(owner,key,data)=>secure.set(owner+key,data)},
-  [path.resolve('lib/agent/attachments.ts')]:{MAX_ATTACHMENT_BYTES:1024,readAttachment:(owner,id)=>attachments.get(owner+id),saveAttachment:(owner,name,bytes,project)=>{const info={id:String(++count),name,mime:'application/pdf',size:bytes.length,project,created:0};attachments.set(owner+info.id,{...info,data:bytes.toString('base64')});return info;}}
+  [path.resolve('lib/agent/attachments.ts')]:{MAX_ATTACHMENT_BYTES:1024,readAttachment:(owner,id)=>attachments.get(owner+id),attachmentInfo:(o,id)=>{const f=attachments.get(o+id);if(!f)return null;const {data:_,...info}=f;return info;},saveAttachment:(owner,name,bytes,project)=>{const info={id:String(++count),name,mime:'application/pdf',size:bytes.length,project,created:0};attachments.set(owner+info.id,{...info,data:bytes.toString('base64')});return info;}}
  });
  const api=load('lib/browser-task-download.ts');
  const response=(body=pdf,sourcePage=page)=>({request:()=>({isNavigationRequest:()=>true}),frame:()=>({page:()=>sourcePage}),status:()=>200,headers:()=>({'content-type':'application/pdf','content-disposition':'attachment; filename="F24.pdf"'}),body:async()=>body,url:()=> 'https://download.inps.it/private?token=secret'});

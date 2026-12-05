@@ -1,3 +1,4 @@
+import {withStore} from '../../../lib/runtime/request-store';
 import {restoreHandoffCards} from '../../../lib/browser-handoff-restore';
 import {prepareDocuments} from '../../../lib/browser-documents';
 import {phoneInteraction} from '../../../lib/phone-harness/session';
@@ -14,7 +15,7 @@ import {prepareAuth,submitAuth} from '../../../lib/browser-auth';
 import {NextRequest,NextResponse} from 'next/server';
 import {ownedBrowserSession,browserSession,createBrowser,closeBrowser,closeOwnedBrowser,readBrowser,resumeBrowser,restoreOwnerSessions} from '../../../lib/browser-session';
 export const runtime='nodejs';
-export async function POST(request:NextRequest){
+async function POST_handler(request:NextRequest){
  const json=(data:object,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
  const origin=request.headers.get('origin');
  if(!allowedOrigin(origin,request.headers.get('host')))return json({error:'Accesso consentito solo dal sito locale.'},403);
@@ -63,3 +64,4 @@ export async function POST(request:NextRequest){
  return json(await readBrowser(token,body.action==='open'?body.url:undefined));
  }catch(error){const message=error instanceof Error?error.message:'';const safe=['Controllo cambiato','Documento non recuperato','Orgo:','Phone Harness:','Modulo riservato:','Configura ','Sessione scaduta','Browser non raggiungibile','Usa un indirizzo','Gli indirizzi privati','Lella sta ancora','Attiva prima','HTTPS richiesto','Comando non valido','Posizione non valida','Testo non valido','Tasto non valido','Scorrimento non valido'];return json({error:safe.some(s=>message.startsWith(s))?message:'Browser non disponibile. Verifica configurazione, credito e limiti Browserbase, oppure riprova.'},502);}
 }
+export const POST=withStore(POST_handler);

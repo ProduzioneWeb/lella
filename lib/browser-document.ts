@@ -1,6 +1,6 @@
 import type {Page} from 'playwright-core';
 import {createHash} from 'node:crypto';
-import {MAX_ATTACHMENT_BYTES,readAttachment,saveAttachment,type AttachmentInfo} from './agent/attachments';
+import {MAX_ATTACHMENT_BYTES,attachmentInfo,saveAttachment,type AttachmentInfo} from './agent/attachments';
 import {getSecure,putSecure} from './agent/secure-store';
 
 // Only retrieve a PDF already opened by this user's browser. No model-supplied
@@ -22,7 +22,7 @@ export async function saveBrowserPdf(owner:string,page:Page,validateUrl:(url:str
    // return an old document solely because its download URL is unchanged.
    const contentKey='browser-pdf-content-'+createHash('sha256').update(bytes).digest('hex');
    const cached=getSecure<{id:string}>(owner,contentKey);
-   if(cached){const file=readAttachment(owner,cached.id);if(file){const {data:_,...info}=file;return info;}}
+   if(cached){const info=attachmentInfo(owner,cached.id);if(info)return info;}
    const info=saveAttachment(owner,'Documento-'+new URL(url).hostname+'.pdf',bytes);
    putSecure(owner,contentKey,{id:info.id});return info;
 

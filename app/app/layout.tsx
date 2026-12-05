@@ -14,4 +14,5 @@ import './workspace-approved.css';
 import './browser-refinement.css';
 import './controls.css';
 export const dynamic='force-dynamic';
+export const metadata={robots:{index:false,follow:false,nocache:true}};
 export default async function AppLayout({children}:{children:React.ReactNode}){const session=authRequired()?readAppSession((await cookies()).get('lella-browser')?.value):null;if(authRequired()&&!session)return <AccountAccess/>;return <>{session&&<AccountLogout email={session.email}/>}<AppWorkspace/>{children}</>;}

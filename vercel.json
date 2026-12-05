@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["fra1"],
+  "crons": [{ "path": "/api/cron/routines", "schedule": "*/5 * * * *" }],
+  "functions": {
+    "app/api/chat/route.ts": { "maxDuration": 300 },
+    "app/api/cron/routines/route.ts": { "maxDuration": 300 }
+  }
+}

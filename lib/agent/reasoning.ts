@@ -1,3 +1,10 @@
+// Hosted storage is reached through the registered secure store (see secure-store.ts);
+// this module keeps no relative imports so it can be evaluated standalone in tests.
+type RuleStore={getSecure<T>(owner:string,name:string):T|null;putSecure<T>(owner:string,name:string,value:T):void};
+const hostedStorage=()=>process.env.LELLA_STORAGE==='supabase';
+const ruleStore=()=>{const store=(globalThis as typeof globalThis & {lellaSecureStore?:RuleStore}).lellaSecureStore;if(!store)throw Error('Archivio non disponibile');return store;};
+const getSecure=<T,>(owner:string,name:string)=>ruleStore().getSecure<T>(owner,name);
+const putSecure=<T,>(owner:string,name:string,value:T)=>ruleStore().putSecure(owner,name,value);
 import {createHash,randomBytes} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
@@ -49,19 +56,19 @@ export function removedPermissions(rule:string):Set<Permission|'all'>{
  const denied=new Set<Permission|'all'>();const patterns:Record<Permission,RegExp>={browser:/browser|brows|navig/i,external:/external|online|internet|web|estern/i,memory:/memory|remember|ricord|memoriz/i,money:/pay|buy|payment|pag|compra|acquist|trad|crypto/i,outbound:/send|email|message|post|publish|invi|pubblic/i,destructive:/delete|destruct|elimin|cancell|modific/i,commitment:/book|reserv|submit|prenot|impegn|contratt/i};for(const [kind,re] of Object.entries(patterns))if(re.test(restricted))denied.add(kind as Permission);if(!denied.size)denied.add('all');return denied;
 }
 const rulesDirectory=()=>process.env.LELLA_RULES_DIRECTORY||join(process.cwd(),'.local','agent-rules');
-function loadRules(key:string):string[]{try{const v=JSON.parse(readFileSync(join(rulesDirectory(),key+'.json'),'utf8'));return Array.isArray(v)?v.filter(r=>typeof r==='string').slice(-100):[];}catch{return [];}}
-function saveRules(key:string,rules:string[]){mkdirSync(rulesDirectory(),{recursive:true,mode:0o700});const dest=join(rulesDirectory(),key+'.json'),tmp=dest+'.'+randomBytes(6).toString('hex');writeFileSync(tmp,JSON.stringify(rules),{mode:0o600});renameSync(tmp,dest);}
+function loadRules(owner:string,key:string):string[]{if(hostedStorage())return (getSecure<string[]>(owner,'agent-rules-'+key)||[]).filter(r=>typeof r==='string').slice(-100);try{const v=JSON.parse(readFileSync(join(rulesDirectory(),key+'.json'),'utf8'));return Array.isArray(v)?v.filter(r=>typeof r==='string').slice(-100):[];}catch{return [];}}
+function saveRules(owner:string,key:string,rules:string[]){if(hostedStorage()){putSecure(owner,'agent-rules-'+key,rules.slice(-100));return;}mkdirSync(rulesDirectory(),{recursive:true,mode:0o700});const dest=join(rulesDirectory(),key+'.json'),tmp=dest+'.'+randomBytes(6).toString('hex');writeFileSync(tmp,JSON.stringify(rules),{mode:0o600});renameSync(tmp,dest);}
 function safeRule(text:string){return /password|secret|sk-ant-|bb_live_|passport|passaport|identity|identit|\d{6,}/i.test(text)?'Permission removed for all consequential and external actions in this conversation.':text.slice(0,2000);}
 export function registerRun(owner:string,conversationId:string,id:string,turn:TurnMessage[]){
  const key=conversationKey(owner,conversationId);let c=conversations.get(key);
- if(!c){if(conversations.size>=500){for(const [k,v] of conversations)if(!v.runs.size)conversations.delete(k);if(conversations.size>=500)throw Error('Too many active conversations');}c={runs:new Map(),rules:loadRules(key),touched:Date.now()};conversations.set(key,c);}
- for(const m of turn){if(/^(?:please |per favore )?(?:do not|don't|non)\s+(?:send|pay|buy|post|publish|delete|browse|remember|use the browser|inviare|pagare|comprare|pubblicare|eliminare|navigare|memorizzare)\b/i.test(m.content.trim())){if(!c.rules.includes(safeRule(m.content)))c.rules.push(safeRule(m.content));saveRules(key,c.rules);for(const run of c.runs.values()){run.reason='revoked';run.controller.abort();}}}
+ if(!c){if(conversations.size>=500){for(const [k,v] of conversations)if(!v.runs.size)conversations.delete(k);if(conversations.size>=500)throw Error('Too many active conversations');}c={runs:new Map(),rules:loadRules(owner,key),touched:Date.now()};conversations.set(key,c);}
+ for(const m of turn){if(/^(?:please |per favore )?(?:do not|don't|non)\s+(?:send|pay|buy|post|publish|delete|browse|remember|use the browser|inviare|pagare|comprare|pubblicare|eliminare|navigare|memorizzare)\b/i.test(m.content.trim())){if(!c.rules.includes(safeRule(m.content)))c.rules.push(safeRule(m.content));saveRules(owner,key,c.rules);for(const run of c.runs.values()){run.reason='revoked';run.controller.abort();}}}
  const superseded:string[]=[];
  if(turn.some(m=>/^(correction|correzione|anzi|invece)\b/i.test(m.content.trim()))&&c.runs.size===1){const old=[...c.runs.values()][0];superseded.push(...old.turn.map(m=>m.id));old.reason='superseded';old.controller.abort();}
  const run:Run={id,turn,controller:new AbortController(),started:Date.now()};c.runs.set(id,run);c.touched=Date.now();
  return {run,superseded,
   context:()=>({rules:[...c!.rules],running:[...c!.runs.values()].filter(r=>r.id!==id).map(r=>({requestId:r.id,messages:r.turn}))}),
-  apply(prepared:Preparation){run.prepared=prepared;for(const m of prepared.messages){if(m.kind==='revoke_permission'){const rule=safeRule(turn.find(t=>t.id===m.id)!.content);if(!c!.rules.includes(rule)){c!.rules.push(rule);saveRules(key,c!.rules);}for(const prior of c!.runs.values())if(prior.id!==id){prior.reason='revoked';prior.controller.abort();}}
+  apply(prepared:Preparation){run.prepared=prepared;for(const m of prepared.messages){if(m.kind==='revoke_permission'){const rule=safeRule(turn.find(t=>t.id===m.id)!.content);if(!c!.rules.includes(rule)){c!.rules.push(rule);saveRules(owner,key,c!.rules);}for(const prior of c!.runs.values())if(prior.id!==id){prior.reason='revoked';prior.controller.abort();}}
   if(m.kind==='correction'&&m.targetRequestId){const prior=c!.runs.get(m.targetRequestId);if(prior&&prior.id!==id){superseded.push(...prior.turn.map(m=>m.id));prior.reason='superseded';prior.controller.abort();}}}},
   allowed(permission:Permission){return !c!.rules.some(rule=>{const denied=removedPermissions(rule);return denied.has('all')||denied.has(permission)||(permission==='browser'&&denied.has('external'));});},
   assertActive(){run.controller.signal.throwIfAborted();},

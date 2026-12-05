@@ -35,11 +35,13 @@ export async function closeBrowser(token:string){
 }
 export function targetSessionKey(owner:string,site:string,account='default'){return createHash('sha256').update(JSON.stringify([owner,site,account])).digest('hex');}
 async function persistedContext(key:string){
- const dir=path.join(process.cwd(),'.local','browser-contexts');await mkdir(dir,{recursive:true,mode:0o700});const file=path.join(dir,key+'.json');
+ const dir=process.env.VERCEL?path.join((await import('node:os')).tmpdir(),'lella-browser-contexts'):path.join(process.cwd(),'.local','browser-contexts');await mkdir(dir,{recursive:true,mode:0o700});const file=path.join(dir,key+'.json');
  try{return JSON.parse(await readFile(file,'utf8')).id as string;}catch{}
  const context=await client().contexts.create({...(process.env.BROWSERBASE_PROJECT_ID?{projectId:process.env.BROWSERBASE_PROJECT_ID}:{})});await writeFile(file,JSON.stringify({id:context.id}),{mode:0o600});return context.id;
 }
 export async function createBrowser(reservedToken?:string,scope?:{owner:string;site:string}){
+ // Hosted deployments have no local Chrome: only Browserbase can run browser tasks there.
+ if(process.env.VERCEL&&(process.env.LELLA_BROWSER_PROVIDER!=='browserbase'||!process.env.BROWSERBASE_API_KEY||!process.env.BROWSERBASE_PROJECT_ID))throw new Error('Il browser di Lella non è disponibile in questa versione online: serve un servizio Browserbase configurato. Posso comunque cercare e leggere pagine pubbliche.');
  if(process.env.LELLA_BROWSER_PROVIDER==='orgo')return createOrgoBrowser(reservedToken,scope);
  if(process.env.LELLA_BROWSER_PROVIDER==='openbot')return createOpenBotBrowser(reservedToken,scope);
  if(process.env.LELLA_BROWSER_PROVIDER!=='browserbase')return createLocalBrowser(reservedToken,scope);
