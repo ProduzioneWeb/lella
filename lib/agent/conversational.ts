@@ -46,3 +46,9 @@ export function cannedConversationalReply(text:string){
 export function cannedFallbackReply(text:string){
  return italian(text)?'Scusami, non sono riuscita a completare la risposta questa volta. Puoi riprovare o riscrivere la richiesta in modo più semplice?':'Sorry, I could not complete my reply this time. Please try again or rephrase your request more simply.';
 }
+
+export const partialSystem=`You are Lella, a personal assistant. The work on this message stopped before the task was fully verified. In ONE plain-text paragraph of at most 45 words, in the user's language, give the most useful concrete information you have (from the notes or the unverified draft, flagged as not yet checked on the official page) and say what is still missing, then invite the user to write "continua" to carry on. No lists, links or markdown. Never claim that anything was booked, sent, paid or completed unless the notes say so explicitly.`;
+export function clipText(text:unknown,max:number){const s=typeof text==='string'?text:'';return s.length>max?s.slice(0,max)+'…':s;}
+export function cannedBudgetReply(text:string){
+ return italian(text)?'Ho lavorato a lungo su questa richiesta e ho raggiunto il limite per un singolo messaggio senza finire. Scrivi "continua" e riprendo da dove ero arrivata.':'I worked on this for a long time and reached the limit for a single message before finishing. Write "continue" and I will pick up where I left off.';
+}
