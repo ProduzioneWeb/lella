@@ -63,7 +63,8 @@ original `user_id`.
    | `LELLA_SERVICE_SECRET`, `LELLA_SESSION_SECRET`, `LELLA_SECURE_KEY`, `CRON_SECRET` | step 2 |
    | `ANTHROPIC_API_KEY` | required for chat |
    | `BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID`, `LELLA_BROWSER_PROVIDER=browserbase` | optional, enables browser tasks |
-   | `LELLA_CHAT_LIMIT_10M`, `LELLA_CHAT_LIMIT_DAY` | optional overrides |
+   | `LELLA_CHAT_LIMIT_10M`, `LELLA_CHAT_LIMIT_DAY` | optional per-user rate-limit overrides (defaults 30 / 10 minutes and 200 / day) |
+   | `LELLA_CHAT_MAX_CALLS`, `LELLA_CHAT_MAX_INPUT_CHARS`, `LELLA_CHAT_MAX_TURN_CHARS` | optional per-turn model-call caps (defaults 15 calls, 100k chars per call, 800k cumulative). Zero or invalid values keep these defaults |
 
 7. Deploy (`vercel deploy --prod`). `vercel.json` sets the region (fra1, next to
    eu-central-1), the cron and `maxDuration: 300` for chat and cron.
