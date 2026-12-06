@@ -1,0 +1,38 @@
+/* Sign-in page. Self-contained: no dependency on the workspace shell variables. */
+.lg-page{--lg-bg:#0c0a16;--lg-text:#f6f3ff;--lg-muted:#b9b2cc;--lg-line:rgba(216,198,247,.16);--lg-accent:#b983f2;--lg-accent-2:#7c4fd1;--lg-field:rgba(255,255,255,.045);
+ position:relative;isolation:isolate;overflow:hidden;min-height:100dvh;display:grid;place-items:center;padding:clamp(20px,5vw,48px) 20px;color:var(--lg-text);color-scheme:dark;
+ font-family:'Inter Variable',Inter,system-ui,sans-serif;background:var(--lg-bg)}
+.lg-page *{box-sizing:border-box}
+.lg-glow{position:absolute;inset:-20%;z-index:-2;pointer-events:none;background:radial-gradient(48% 42% at 18% 8%,rgba(150,98,222,.30),transparent 70%),radial-gradient(44% 40% at 88% 92%,rgba(110,64,190,.26),transparent 70%),radial-gradient(60% 50% at 50% 55%,rgba(40,26,76,.55),transparent 75%)}
+.lg-arch{position:absolute;z-index:-1;pointer-events:none;width:min(88vw,760px);aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-46%);opacity:.07;filter:blur(1.5px)}
+.lg-arch img{width:100%;height:100%;object-fit:contain}
+.lg-shell{width:min(100%,400px);display:grid;gap:28px;justify-items:center}
+.lg-brand{display:inline-flex;align-items:center;gap:10px;font-size:34px;line-height:1;color:var(--lg-text);text-decoration:none;border-radius:12px}
+.lg-brand .portal-mark{display:block;width:40px;height:40px}.lg-brand .portal-mark img{width:100%;height:100%;display:block}
+.lg-brand .portal-wordmark-text{font-family:'Inter Variable',sans-serif;font-weight:700;letter-spacing:-.055em;color:var(--lg-text)}.lg-brand .portal-wordmark-text>span{color:var(--lg-accent)}
+.lg-card{width:100%;padding:clamp(24px,5vw,32px);border:1px solid var(--lg-line);border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 42%),rgba(20,16,36,.62);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);box-shadow:0 24px 70px rgba(5,2,16,.55),inset 0 1px 0 rgba(255,255,255,.08);display:grid;gap:18px}
+.lg-card h1{margin:0;font-family:'Sora Variable',Sora,sans-serif;font-size:clamp(23px,5.4vw,27px);font-weight:600;letter-spacing:-.03em;line-height:1.2;text-wrap:balance}
+.lg-lead{margin:0;color:var(--lg-muted);font-size:15px;line-height:1.55}.lg-lead strong{color:var(--lg-text);font-weight:600;overflow-wrap:anywhere}
+.lg-card form{display:grid;gap:16px}
+.lg-field{display:grid;gap:8px;font-size:13px;font-weight:500;color:var(--lg-muted)}
+.lg-field input{width:100%;min-width:0;height:52px;padding:0 16px;border:1px solid var(--lg-line);border-radius:14px;background:var(--lg-field);color:var(--lg-text);font:inherit;font-size:16px;font-weight:400;outline:0;transition:border-color .15s,box-shadow .15s,background .15s}
+.lg-field input::placeholder{color:rgba(185,178,204,.5)}
+.lg-field input:hover{border-color:rgba(216,198,247,.3)}
+.lg-field input:focus-visible{border-color:var(--lg-accent);background:rgba(185,131,242,.07);box-shadow:0 0 0 4px rgba(185,131,242,.18)}
+.lg-code{text-align:center;font-size:22px!important;letter-spacing:.35em;font-variant-numeric:tabular-nums;padding-left:.35em!important}
+.lg-password{position:relative;display:block}.lg-password input{padding-right:52px}
+.lg-reveal{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--lg-muted);cursor:pointer}
+.lg-reveal:hover{color:var(--lg-text)}.lg-reveal:focus-visible,.lg-link:focus-visible,.lg-primary:focus-visible,.lg-brand:focus-visible,.lg-foot a:focus-visible{outline:2px solid var(--lg-accent);outline-offset:3px}
+.lg-primary{height:52px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(135deg,#bb86f5,#7449c9);box-shadow:0 10px 28px rgba(122,76,206,.38),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .12s,filter .15s,box-shadow .15s}
+.lg-primary:hover:not(:disabled){filter:brightness(1.08)}.lg-primary:active:not(:disabled){transform:translateY(1px)}
+.lg-primary:disabled{opacity:.6;cursor:default}
+.lg-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:2px}
+.lg-link{min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--lg-muted);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(185,178,204,.35);text-underline-offset:4px}
+.lg-link:hover:not(:disabled){color:var(--lg-text);text-decoration-color:var(--lg-accent)}.lg-link:disabled{opacity:.5;cursor:default}
+.lg-message{margin:0;padding:12px 14px;border:1px solid var(--lg-line);border-radius:12px;background:rgba(185,131,242,.09);color:var(--lg-text);font-size:14px;line-height:1.5}
+.lg-foot{margin:0;max-width:34ch;text-align:center;color:rgba(185,178,204,.7);font-size:12.5px;line-height:1.6}.lg-foot a{color:var(--lg-muted);text-underline-offset:3px}
+@media(max-width:480px){.lg-page{align-items:start;padding-top:max(40px,9vh)}.lg-shell{gap:24px}.lg-card{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){.lg-page *{transition:none!important}}
+/* Account chip in the app header and the sign-out panel in settings. */
+.lc-account-chip{display:none}
+.lc-signout{display:grid;gap:16px}.lc-signout p{margin:0}
