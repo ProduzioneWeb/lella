@@ -1,12 +1,14 @@
 import {OpenAIClient} from './openai-client';
 import {recordUsage,type UsageContext} from './usage';
-import {mainModel,fastModel,markFastRefused,fastRefusedNow} from './models';
+import {mainModel,fastModel,markFastRefused,fastRefusedNow,openaiConfigured,anthropicConfigured,chatProvider,remapToAnthropic,remapToOpenAI,isOpenAIModelId} from './models';
+import {ProviderUnavailable} from './provider';
+export {ProviderUnavailable} from './provider';
 /** Provider boundary shared by orchestration and browser workers. Wire blocks remain Anthropic-compatible. */
 /** Incremental notices from a streamed model call. The final LLMResult is still the complete, ordinary response. */
 export type StreamEvent={type:'block_start';block:{type:string;name?:string;input?:unknown}}|{type:'text';text:string}|{type:'json';name:string;partial:string};
 export type Effort='low'|'medium'|'high';
 export type LLMRequest={usageContext?:UsageContext;cachePrefix?:string;model?:string;effort?:Effort;thinking?:{type:'disabled'|'between_tools'|'adaptive'};onEvent?:(event:StreamEvent)=>void;max_tokens:number;system:string;tools:unknown[];tool_choice:unknown;messages:unknown[]};
-export type LLMResult={content:any[];stop_reason?:string;usage?:any;retrievedSources?:string[]};
+export type LLMResult={content:any[];stop_reason?:string;usage?:any;retrievedSources?:string[];model?:string};
 export interface LLMClient {readonly capabilities:{search:boolean;fetch:boolean;vision:boolean};complete(input:LLMRequest,signal:AbortSignal):Promise<LLMResult>}
 /** Reads an Anthropic SSE stream into the same content blocks a non-streaming call returns. */
 async function readAnthropicStream(response:Response,onEvent:((event:StreamEvent)=>void)|undefined,signal:AbortSignal):Promise<LLMResult>{
@@ -75,25 +77,43 @@ export class AnthropicClient implements LLMClient{
   const data=onEvent?await readAnthropicStream(response,onEvent,signal):await response.json().catch(()=>null);
   recordUsage(model,data?.usage,usageContext);
   if(!Array.isArray(data?.content))throw Error('Risposta del modello non valida');
-  return data;
+  return {...data,model};
  }
 }
-export class ProviderUnavailable extends Error{constructor(public reason:'credit'|'temporary'|'authentication'){super(reason==='authentication'?'Chiave Anthropic non valida.':reason==='credit'?'Credito Anthropic esaurito.':'Anthropic temporaneamente indisponibile.');}}
+const fallbackOff=()=>process.env.LELLA_PROVIDER_FALLBACK==='off';
+const cooldownMs=(reason:ProviderUnavailable['reason'])=>reason==='temporary'?60_000:180_000;
 export class RoutedClient implements LLMClient{
  readonly capabilities={search:true,fetch:true,vision:true};
- private unavailableUntil=0;
+ private anthropicUntil=0;
+ private openaiUntil=0;
  constructor(private anthropic:LLMClient=new AnthropicClient(),private openai:LLMClient=new OpenAIClient()){}
  async complete(input:LLMRequest,signal:AbortSignal){
-  const configured=Boolean(process.env.OPENAI_API_KEY&&(process.env.OPENAI_CHAT_MODEL||process.env.OPENAI_BROWSER_MODEL));
-  const policy=process.env.LELLA_CHAT_PROVIDER||'auto';
-  if(!['auto','anthropic','openai'].includes(policy))throw Error('Invalid LELLA_CHAT_PROVIDER');
+  chatProvider();
   const browser=input.usageContext?.kind==='browser';
-  const preferred=browser?process.env.LELLA_BROWSER_AGENT_PROVIDER:policy;
-  if(preferred==='openai'||(!process.env.ANTHROPIC_API_KEY&&configured)||(policy==='auto'&&configured&&Date.now()<this.unavailableUntil))return this.openai.complete(input,signal);
-  try{return await this.anthropic.complete(input,signal);}catch(error){
-   if(signal.aborted||!(error instanceof ProviderUnavailable)||!configured||process.env.LELLA_PROVIDER_FALLBACK==='off')throw error;
-   this.unavailableUntil=Date.now()+(error.reason==='temporary'?30000:300000);
-   return this.openai.complete(input,signal);
+  const preferred=browser?(process.env.LELLA_BROWSER_AGENT_PROVIDER||process.env.LELLA_CHAT_PROVIDER||'auto'):(process.env.LELLA_CHAT_PROVIDER||'auto');
+  const now=Date.now();
+  const sourceModel=input.model||(preferred==='openai'?remapToOpenAI(undefined):remapToAnthropic(undefined));
+  const openaiInput={...input,model:isOpenAIModelId(sourceModel)?sourceModel:remapToOpenAI(sourceModel)};
+  const anthropicInput={...input,model:isOpenAIModelId(sourceModel)?remapToAnthropic(sourceModel):sourceModel};
+  const wantOpenAI=preferred==='openai'||(!anthropicConfigured()&&openaiConfigured())||((preferred==='auto'||preferred==='anthropic')&&openaiConfigured()&&now<this.anthropicUntil);
+  if(wantOpenAI&&openaiConfigured()&&now>=this.openaiUntil){
+   try{return await this.openai.complete(openaiInput,signal);}
+   catch(error){
+    if(signal.aborted||!(error instanceof ProviderUnavailable)||!anthropicConfigured()||fallbackOff())throw error;
+    this.openaiUntil=now+cooldownMs(error.reason);
+    console.warn('Lella provider fallback',JSON.stringify({from:'openai',reason:error.reason,cooldownMs:cooldownMs(error.reason)}));
+    return this.anthropic.complete(anthropicInput,signal);
+   }
+  }
+  if(wantOpenAI&&openaiConfigured()&&now<this.openaiUntil&&anthropicConfigured()&&!fallbackOff()){
+   return this.anthropic.complete(anthropicInput,signal);
+  }
+  try{return await this.anthropic.complete(anthropicInput,signal);}
+  catch(error){
+   if(signal.aborted||!(error instanceof ProviderUnavailable)||!openaiConfigured()||fallbackOff())throw error;
+   this.anthropicUntil=now+cooldownMs(error.reason);
+   console.warn('Lella provider fallback',JSON.stringify({from:'anthropic',reason:error.reason,cooldownMs:cooldownMs(error.reason)}));
+   return this.openai.complete(openaiInput,signal);
   }
  }
 }
