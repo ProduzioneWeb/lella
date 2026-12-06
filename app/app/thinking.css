@@ -1,0 +1,36 @@
+/* Thinking state and assistant mark. Orb: adapted from Generating Orb (@adrielzimbril, 21st.dev). Shimmer, timer, caret: adapted from Thinking Indicator (@aadixc0de, chatcn, 21st.dev). */
+.lella-app{--orb-halo:#ad5fff;--orb-core:#471eec;--orb-deep:#1c1040;--orb-hi:#f3e9ff}
+.lella-app .lella-orb{position:relative;display:inline-block;flex-shrink:0;overflow:visible;mix-blend-mode:normal;border-radius:50%;isolation:isolate}
+.lella-orb-glow{position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--orb-halo) 55%,transparent) 0%,transparent 68%);opacity:.55;z-index:-1}
+.lella-orb-body{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(120% 120% at 30% 18%,var(--orb-hi) 0%,color-mix(in srgb,var(--orb-halo) 80%,#fff) 22%,var(--orb-halo) 46%,var(--orb-core) 78%,var(--orb-deep) 100%);box-shadow:inset 0 -2px 6px rgba(20,8,60,.55),0 0 0 1px rgba(255,255,255,.14)}
+.lella-orb-body::after{content:"";position:absolute;inset:-30%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(255,255,255,.55) 74%,transparent 88%);opacity:0}
+.lella-orb-arch{position:absolute;left:50%;top:50%;width:32%;height:40%;transform:translate(-50%,-46%);border:max(1.5px,.07em) solid rgba(255,255,255,.95);border-bottom:0;border-radius:999px 999px 0 0;box-shadow:0 0 6px rgba(255,255,255,.6)}
+.lella-orb.is-thinking .lella-orb-body::after{opacity:1;animation:lella-orb-spin 2.4s linear infinite}
+.lella-orb.is-thinking .lella-orb-glow{animation:lella-orb-breathe 2s ease-in-out infinite}
+.lella-orb.is-thinking .lella-orb-body{animation:lella-orb-pop 2s ease-in-out infinite}
+@keyframes lella-orb-spin{to{transform:rotate(360deg)}}
+@keyframes lella-orb-breathe{0%,100%{opacity:.4;transform:scale(.92)}50%{opacity:.85;transform:scale(1.12)}}
+@keyframes lella-orb-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.lella-thinking{min-width:0;flex:1}
+.lella-thinking-line{display:inline-flex;align-items:baseline;gap:10px;font-size:var(--lc-body,15px);line-height:1.5}
+.lella-shimmer{font-weight:500;color:transparent;background-image:linear-gradient(90deg,rgba(205,180,255,.78) 0%,rgba(205,180,255,.78) 38%,#fff 50%,rgba(205,180,255,.78) 62%,rgba(205,180,255,.78) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:lella-shimmer 1.8s linear infinite,lella-label-in .25s ease-out}
+@keyframes lella-shimmer{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes lella-label-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.lella-elapsed{font-size:12px;font-variant-numeric:tabular-nums;color:rgba(214,196,255,.5)}
+.lella-draft{margin:0;font-size:var(--lc-reading,16px);line-height:1.65;color:var(--aw-text,#f4f0ff);overflow-wrap:anywhere}
+.lella-caret{display:inline-block;width:.55em;height:.55em;margin-left:3px;border-radius:.12em;background:var(--orb-halo);vertical-align:baseline;transform:translateY(.04em);animation:lella-caret 1.2s steps(1,end) infinite}
+@keyframes lella-caret{50%{opacity:0}}
+.lella-app .aw-task-inline{align-items:flex-start}
+.lella-app .aw-task-inline .lella-thinking{padding-top:5px}
+.lella-app .aw-task-inline>.lella-orb{margin-top:2px}
+@media (prefers-reduced-motion:reduce){
+ .lella-orb.is-thinking .lella-orb-body::after,.lella-orb.is-thinking .lella-orb-glow,.lella-orb.is-thinking .lella-orb-body{animation:none}
+ .lella-orb.is-thinking .lella-orb-body::after{opacity:0}
+ .lella-shimmer{animation:none;color:rgba(228,214,255,.85);background-image:none}
+ .lella-caret{animation:none}
+}
+.lella-thinking .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.aw-answer-options .aw-result-action:disabled{opacity:.45;cursor:not-allowed}
+.aw-composer button[type=submit]:disabled{cursor:not-allowed}
+.lella-app .aw-task-inline .lella-draft{font-size:var(--lc-reading,16px);line-height:1.65;max-width:none;color:inherit}
+.lella-app .aw-task-inline .lella-thinking{min-width:0}

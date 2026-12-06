@@ -8,7 +8,7 @@ export function checkGrounding(reply:PublicReply,notes:Notes,retrieved:Set<strin
  if(card.type==='discovery'||card.type==='schedule'){for(const item of card.items)if(!retrieved.has(item.link.url))throw Error('Retrieve each result source before presenting its details');}
  if(card.type==='facts'&&!retrieved.has(card.source.url))throw Error('Retrieve the facts source before presenting its values');
  if(card.type==='order'&&!notes.facts.some(f=>f.sources.some(url=>retrieved.has(url))))throw Error('An order summary requires retrieved merchant evidence');}
- for(const fact of notes.facts){for(const url of fact.sources)if(!retrieved.has(url))throw Error('Fetch the actual source page before using its claims; search snippets are leads only. Call web_fetch on '+[...new Set(notes.facts.flatMap(f=>f.sources).filter(u=>!retrieved.has(u)))].slice(0,3).join(' , ')+', or remove those facts and sources and say plainly that the detail is not verified.');}
+ for(const fact of notes.facts){for(const url of fact.sources)if(!retrieved.has(url))throw Error('Fetch the actual source page before using its claims; search snippets are leads only. Call fetch_page on '+[...new Set(notes.facts.flatMap(f=>f.sources).filter(u=>!retrieved.has(u)))].slice(0,3).join(' , ')+', or remove those facts and sources and say plainly that the detail is not verified.');}
  if(preparation.conflicts.length&&!asks){const text=reply.sends.map(s=>s.text).join(' ').toLowerCase();if(!/segu|ultim|invece|correz|follow|latest|instead|updated/.test(text))throw Error('Briefly state which later conflicting instruction you followed');}
  if(!asks&&preparation.missing.length)throw Error('Material missing preferences remain. Ask before producing a preference-dependent result');
 }

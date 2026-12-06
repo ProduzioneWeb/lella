@@ -1,7 +1,7 @@
 export type RiskLevel='read'|'write'|'external_send'|'spend';
 export type ToolPolicy={name:string;riskLevel:RiskLevel;background:boolean};
 const policies:ToolPolicy[]=[
- ...['prepare_turn','resolve_context','finish_turn','deliver_response','date_time','plan_task','web_search','web_fetch','recall_memory'].map(name=>({name,riskLevel:'read' as const,background:true})),
+ ...['prepare_turn','resolve_context','finish_turn','deliver_response','date_time','plan_task','web_search','web_fetch','fetch_page','recall_memory'].map(name=>({name,riskLevel:'read' as const,background:true})),
  ...['create_artifact','remember_fact','draft_email'].map(name=>({name,riskLevel:'write' as const,background:name!=='remember_fact'})),
  {name:'browser_lessons',riskLevel:'write',background:false},
  {name:'saved_workflow',riskLevel:'write',background:false},
