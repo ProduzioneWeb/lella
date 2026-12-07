@@ -1,0 +1,33 @@
+/* Desktop shell: one fixed-height app frame (header + sidebar + centered chat column). Loaded after every other workspace layer. */
+.lella-app .lc-account-chip{display:none}
+/* All sizes: the app is one fixed-height frame; the chat thread fills what banners leave, so the composer is never pushed off-screen. */
+.lella-app.aw-client{height:100dvh;min-height:0;overflow:hidden}
+.lella-app.aw-client .lc-workspace-body:has(>.lc-thread){display:flex;flex-direction:column}
+.lella-app.aw-client .lc-workspace-body:has(>.lc-thread)>:not(.lc-thread){flex:0 0 auto}
+.lella-app.aw-client .lc-thread{flex:1 1 0;min-height:0;height:auto}
+.lella-app.aw-client .lc-thread>.aw-chat{flex:1 1 0;min-height:0;height:auto}
+@media(min-width:900px){
+ .lella-app.aw-client{--lr-header:72px;--lr-chat:720px;--lr-chat-gutter:28px;height:100dvh;min-height:0;overflow:hidden}
+ /* One coherent header: brand + panel toggle on the left, workspace switch centered, account and tools on the right. */
+ .lella-app.aw-client .lc-header{height:var(--lr-header);padding:0 var(--lc-6);align-items:center;justify-content:flex-end;border-bottom:1px solid var(--aw-line);background:linear-gradient(180deg,rgba(24,20,40,.82),rgba(16,16,27,.62));backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%)}
+ .lella-app.aw-client .lc-navigation{top:calc((var(--lr-header) - var(--lc-12))/2);left:var(--lc-6)}
+ .lella-app.aw-client .lr-home-toggle{top:calc((var(--lr-header) - var(--lc-hit))/2);left:calc(var(--lc-6) + var(--lr-brand-slot) + var(--lc-2))}
+ .lella-app.aw-client .lr-workspace-segments{top:50%;transform:translate(-50%,-50%)}
+ .lella-app.aw-client .lc-header-actions{gap:var(--lc-3)}
+ .lella-app.aw-client .lc-header-actions>button{width:var(--lc-hit);height:var(--lc-hit)}
+ .lella-app.aw-client .lc-account-chip{display:flex;align-items:center;gap:var(--lc-3);margin-right:var(--lc-2);padding-right:var(--lc-5,20px);border-right:1px solid var(--aw-line);min-width:0}
+ .lella-app.aw-client .lc-account-email{max-width:clamp(120px,16vw,240px);display:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--lc-xs);color:var(--aw-muted)}
+ .lella-app.aw-client .lc-logout{display:inline-flex;align-items:center;gap:var(--lc-2);min-height:var(--lc-hit);padding:0 var(--lc-4);border:1px solid var(--aw-line);border-radius:var(--lr-pill);background:transparent;color:var(--aw-text);font-size:var(--lc-sm)}
+ .lella-app.aw-client .lc-logout:hover:not(:disabled){background:var(--lc-accent-wash);border-color:var(--lr-rim)}
+ .lella-app.aw-client .lc-account-error{position:absolute;top:100%;right:var(--lc-6);padding:var(--lc-2) var(--lc-3);border-radius:var(--lc-radius);background:var(--aw-panel);font-size:var(--lc-xs)}
+ /* The header toggle already collapses the side panel; drop the duplicate button inside it. */
+ .lella-app.aw-client .lc-contextual-home>.portal-dashboard-toolbar{display:none}
+ /* Chat: a centered column; the conversation scrolls, the composer stays at the bottom of the same column. */
+ .lella-app.aw-client .lc-thread{max-width:calc(var(--lr-chat) + 2*var(--lr-chat-gutter));margin-inline:auto}
+ .lella-app.aw-client .aw-chat{padding:0 var(--lr-chat-gutter) var(--lc-6)}
+ .lella-app.aw-client .aw-conversation{padding:var(--lc-4) 0 var(--lc-6);scrollbar-gutter:stable both-edges}
+ .lella-app.aw-client .aw-user-message{margin:var(--lc-4) 0 var(--lc-6)}
+ .lella-app.aw-client .aw-user-message p{max-width:min(78%,520px)}
+ .lella-app.aw-client .aw-composer{position:relative;flex:0 0 auto;width:100%;margin:var(--lc-2) 0 0}
+}
+@media(min-width:1360px){.lella-app.aw-client .lc-account-email{display:block}}

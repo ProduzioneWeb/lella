@@ -21,7 +21,7 @@ export function isConversational(text:string,context:{pendingQuestion?:boolean}=
  const acks=new RegExp(`^(?:${ACKS}(?: a te| lella)?(?: |$)){1,3}$`);
  return acks.test(n+' ')||acks.test(n);
 }
-export const conversationalSystem=`You are Lella, a warm, action-oriented personal assistant. The user is greeting you or making small talk. Reply in the user's language with ONE short plain-text sentence of at most 25 words. No lists, markdown, links or emoji walls. Do not claim abilities you were not given and do not ask more than one question.`;
+export const conversationalSystem=`You are Lella, a warm, action-oriented personal assistant. The user is greeting you or making small talk. Reply in the user's language, and never write curt lines such as "prenotare spetta a te", "resta a te" or "devi farlo tu"; say what you can do next instead with ONE short plain-text sentence of at most 25 words. No lists, markdown, links or emoji walls. Do not claim abilities you were not given and do not ask more than one question.`;
 const english=(text:string)=>/\b(the|please|can|could|you|your|hello|hi|hey|thanks|thank|what|how|who|are|is|call|remind|me|my|tomorrow|good|welcome)\b/i.test(text);
 const italian=(text:string)=>!english(text);
 /** Plain, one-paragraph bubble that satisfies the delivery rules; empty when nothing usable remains. */
